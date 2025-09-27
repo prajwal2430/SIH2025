@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurSutra - Doctor & Patient Login</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link rel="stylesheet" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900">
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+        /* Ayurvedic Color Palette */
+        :root {
+            --ayurveda-primary: #2E7D32; /* Deep green */
+            --ayurveda-secondary: #8BC34A; /* Light green */
+            --ayurveda-accent: #FF9800; /* Warm orange */
+            --ayurveda-neutral: #795548; /* Earthy brown */
+            --ayurveda-light: #F1F8E9; /* Very light green */
+            --ayurveda-dark: #1B5E20; /* Dark green */
+            --patient-primary: #1565C0; /* Patient blue */
+            --patient-light: #E3F2FD; /* Light blue */
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Animation classes */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-left {
+            animation: slideInLeft 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-right {
+            animation: slideInRight 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        .animate-rotate-slow {
+            animation: rotate 10s infinite linear;
+        }
+        
+        /* Ayurvedic Styling */
+        .ayurveda-bg {
+            background-color: var(--ayurveda-light);
+        }
+        
+        .ayurveda-primary {
+            color: var(--ayurveda-primary);
+        }
+        
+        .ayurveda-primary-bg {
+            background-color: var(--ayurveda-primary);
+        }
+        
+        .ayurveda-secondary {
+            color: var(--ayurveda-secondary);
+        }
+        
+        .ayurveda-secondary-bg {
+            background-color: var(--ayurveda-secondary);
+        }
+        
+        .ayurveda-accent {
+            color: var(--ayurveda-accent);
+        }
+        
+        .ayurveda-accent-bg {
+            background-color: var(--ayurveda-accent);
+        }
+        
+        .patient-primary {
+            color: var(--patient-primary);
+        }
+        
+        .patient-primary-bg {
+            background-color: var(--patient-primary);
+        }
+        
+        .patient-light-bg {
+            background-color: var(--patient-light);
+        }
+        
+        .ayurveda-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E0E0E0;
+            transition: all 0.3s ease;
+        }
+        
+        .ayurveda-card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(46, 125, 50, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .sidebar-item:hover::before {
+            left: 100%;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #F1F8E9;
+        }
+        
+        .sidebar-item.active {
+            background-color: #E8F5E9;
+            border-left: 4px solid var(--ayurveda-primary);
+        }
+        
+        .dosha-vata { color: #8BC34A; }
+        .dosha-pitta { color: #FF9800; }
+        .dosha-kapha { color: #3F51B5; }
+        
+        /* Stagger animations */
+        .animation-delay-100 {
+            animation-delay: 0.1s;
+        }
+        
+        .animation-delay-200 {
+            animation-delay: 0.2s;
+        }
+        
+        .animation-delay-300 {
+            animation-delay: 0.3s;
+        }
+        
+        .animation-delay-400 {
+            animation-delay: 0.4s;
+        }
+        
+        .animation-delay-500 {
+            animation-delay: 0.5s;
+        }
+        
+        /* Ayurvedic decorative elements */
+        .ayurveda-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%232e7d32' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        
+        .doctor-header {
+            background: linear-gradient(135deg, var(--ayurveda-primary) 0%, var(--ayurveda-dark) 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Login Page Specific Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+        }
+        
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--ayurveda-primary), var(--ayurveda-accent));
+        }
+        
+        .patient-login-card::before {
+            background: linear-gradient(90deg, var(--patient-primary), #64B5F6);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--ayurveda-primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+            background-color: white;
+        }
+        
+        .patient-input:focus {
+            border-color: var(--patient-primary);
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.1);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--ayurveda-primary) 0%, var(--ayurveda-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .patient-login-btn {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, #0D47A1 100%);
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 125, 50, 0.3);
+        }
+        
+        .patient-login-btn:hover {
+            box-shadow: 0 10px 20px rgba(21, 101, 192, 0.3);
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        
+        .ayurvedic-decoration {
+            position: absolute;
+            z-index: 0;
+            opacity: 0.1;
+        }
+        
+        .decoration-1 {
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--ayurveda-primary);
+            animation: pulse 8s infinite ease-in-out;
+        }
+        
+        .patient-decoration-1 {
+            background: var(--patient-primary);
+        }
+        
+        .decoration-2 {
+            bottom: -80px;
+            left: -80px;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: var(--ayurveda-accent);
+            animation: pulse 10s infinite ease-in-out reverse;
+        }
+        
+        .patient-decoration-2 {
+            background: #64B5F6;
+        }
+        
+        .decoration-3 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border: 2px dashed var(--ayurveda-neutral);
+            border-radius: 50%;
+            animation: rotate 30s infinite linear;
+        }
+        
+        .patient-decoration-3 {
+            border-color: #90CAF9;
+        }
+        
+        .form-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 40px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .forgot-link {
+            color: var(--ayurveda-primary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+        
+        .patient-forgot-link {
+            color: var(--patient-primary);
+        }
+        
+        .forgot-link:hover {
+            color: var(--ayurveda-dark);
+            text-decoration: underline;
+        }
+        
+        .patient-forgot-link:hover {
+            color: #0D47A1;
+        }
+        
+        .login-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo-icon {
+            background: linear-gradient(135deg, var(--ayurveda-primary) 0%, var(--ayurveda-dark) 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .patient-login-logo-icon {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, #0D47A1 100%);
+        }
+        
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--ayurveda-dark);
+            margin-bottom: 5px;
+        }
+        
+        .patient-login-title {
+            color: var(--patient-primary);
+        }
+        
+        .login-subtitle {
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .remember-me input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--ayurveda-primary);
+        }
+        
+        .patient-remember-me input[type="checkbox"] {
+            accent-color: var(--patient-primary);
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #999;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #E0E0E0;
+        }
+        
+        .divider-text {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+        
+        .social-login {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .social-btn:hover {
+            border-color: var(--ayurveda-primary);
+            transform: translateY(-2px);
+        }
+        
+        .patient-social-btn:hover {
+            border-color: var(--patient-primary);
+        }
+        
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .signup-link a {
+            color: var(--ayurveda-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .patient-signup-link a {
+            color: var(--patient-primary);
+        }
+        
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+        
+        /* User Type Toggle */
+        .user-type-toggle {
+            display: flex;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .toggle-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            z-index: 1;
+            font-weight: 600;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: calc(50% - 5px);
+            height: calc(100% - 10px);
+            background: linear-gradient(135deg, var(--ayurveda-primary) 0%, var(--ayurveda-dark) 100%);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .patient-toggle .toggle-slider {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, #0D47A1 100%);
+            left: calc(50%);
+        }
+        
+        .active-option {
+            color: white;
+        }
+        
+        /* Patient-specific styles */
+        .patient-login-container {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+        }
+        
+        .patient-card {
+            display: none;
+        }
+        
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 20px;
+            }
+            
+            .social-login {
+                flex-direction: column;
+            }
+            
+            .remember-forgot {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="ayurveda-bg" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <div class="login-container">
+        <!-- Decorative Elements -->
+        <div class="ayurvedic-decoration decoration-1"></div>
+        <div class="ayurvedic-decoration decoration-2"></div>
+        <div class="ayurvedic-decoration decoration-3"></div>
+        
+        <!-- Login Card -->
+        <div class="ayurveda-card login-card animate-fade-in">
+            <!-- User Type Toggle -->
+            <div class="user-type-toggle" id="userTypeToggle">
+                <div class="toggle-slider" id="toggleSlider"></div>
+                <div class="toggle-option active-option" data-type="doctor">Doctor</div>
+                <div class="toggle-option" data-type="patient">Patient</div>
+            </div>
+            
+            <!-- Doctor Login Form -->
+            <div id="doctorLogin" class="doctor-card">
+                <div class="login-logo">
+                    <div class="login-logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path>
+                            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
+                            <path d="M12 2v20"></path>
+                            <path d="M2 12h20"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="login-title">AyurSutra</h1>
+                        <p class="login-subtitle">Doctor Portal</p>
+                    </div>
+                </div>
+                
+                <form id="doctorLoginForm">
+                    <div class="form-group animate-slide-in-left animation-delay-100">
+                        <label for="doctorEmail" class="form-label">Email Address</label>
+                        <input type="email" id="doctorEmail" class="form-input" placeholder="doctor@ayursutra.com" required>
+                    </div>
+                    
+                    <div class="form-group animate-slide-in-left animation-delay-200">
+                        <label for="doctorPassword" class="form-label">Password</label>
+                        <input type="password" id="doctorPassword" class="form-input" placeholder="Enter your password" required>
+                        <span class="password-toggle" id="toggleDoctorPassword">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </span>
+                    </div>
+                    
+                    <div class="remember-forgot animate-slide-in-left animation-delay-300">
+                        <div class="remember-me">
+                            <input type="checkbox" id="doctorRemember">
+                            <label for="doctorRemember">Remember me</label>
+                        </div>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="login-btn animate-slide-in-left animation-delay-400">
+                        <span>Sign In</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </form>
+                
+                <div class="divider animate-slide-in-left animation-delay-500">
+                    <span class="divider-text">or continue with</span>
+                </div>
+                
+                <div class="social-login animate-fade-in animation-delay-500">
+                    <button class="social-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                        </svg>
+                        <span>Facebook</span>
+                    </button>
+                    <button class="social-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                        <span>Instagram</span>
+                    </button>
+                </div>
+                
+                <div class="signup-link animate-fade-in animation-delay-600">
+                    Don't have an account? <a href="#">Request Access</a>
+                </div>
+            </div>
+            
+            <!-- Patient Login Form -->
+            <div id="patientLogin" class="patient-card">
+                <div class="login-logo">
+                    <div class="login-logo-icon patient-login-logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="login-title patient-login-title">AyurSutra</h1>
+                        <p class="login-subtitle">Patient Portal</p>
+                    </div>
+                </div>
+                
+                <form id="patientLoginForm">
+                    <div class="form-group animate-slide-in-left animation-delay-100">
+                        <label for="patientEmail" class="form-label">Email Address</label>
+                        <input type="email" id="patientEmail" class="form-input patient-input" placeholder="patient@ayursutra.com" required>
+                    </div>
+                    
+                    <div class="form-group animate-slide-in-left animation-delay-200">
+                        <label for="patientPassword" class="form-label">Password</label>
+                        <input type="password" id="patientPassword" class="form-input patient-input" placeholder="Enter your password" required>
+                        <span class="password-toggle" id="togglePatientPassword">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </span>
+                    </div>
+                    
+                    <div class="remember-forgot animate-slide-in-left animation-delay-300">
+                        <div class="remember-me patient-remember-me">
+                            <input type="checkbox" id="patientRemember">
+                            <label for="patientRemember">Remember me</label>
+                        </div>
+                        <a href="#" class="forgot-link patient-forgot-link">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="login-btn patient-login-btn animate-slide-in-left animation-delay-400">
+                        <span>Sign In</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </form>
+                
+                <div class="divider animate-slide-in-left animation-delay-500">
+                    <span class="divider-text">or continue with</span>
+                </div>
+                
+                <div class="social-login animate-fade-in animation-delay-500">
+                    <button class="social-btn patient-social-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                        </svg>
+                        <span>Facebook</span>
+                    </button>
+                    <button class="social-btn patient-social-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                        <span>Instagram</span>
+                    </button>
+                </div>
+                
+                <div class="signup-link patient-signup-link animate-fade-in animation-delay-600">
+                    Don't have an account? <a href="#">Register Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // User type toggle functionality
+            const userTypeToggle = document.getElementById('userTypeToggle');
+            const toggleSlider = document.getElementById('toggleSlider');
+            const toggleOptions = document.querySelectorAll('.toggle-option');
+            const doctorLogin = document.getElementById('doctorLogin');
+            const patientLogin = document.getElementById('patientLogin');
+            const loginContainer = document.querySelector('.login-container');
+            const loginCard = document.querySelector('.login-card');
+            const decorations = document.querySelectorAll('.ayurvedic-decoration');
+            
+            toggleOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const type = this.getAttribute('data-type');
+                    
+                    // Update active option
+                    toggleOptions.forEach(opt => opt.classList.remove('active-option'));
+                    this.classList.add('active-option');
+                    
+                    // Move slider
+                    if (type === 'doctor') {
+                        userTypeToggle.classList.remove('patient-toggle');
+                        toggleSlider.style.left = '5px';
+                    } else {
+                        userTypeToggle.classList.add('patient-toggle');
+                        toggleSlider.style.left = 'calc(50%)';
+                    }
+                    
+                    // Show/hide appropriate login form
+                    if (type === 'doctor') {
+                        doctorLogin.style.display = 'block';
+                        patientLogin.style.display = 'none';
+                        loginCard.classList.remove('patient-login-card');
+                        loginContainer.classList.remove('patient-login-container');
+                        
+                        // Update decorations
+                        decorations[0].classList.remove('patient-decoration-1');
+                        decorations[1].classList.remove('patient-decoration-2');
+                        decorations[2].classList.remove('patient-decoration-3');
+                    } else {
+                        doctorLogin.style.display = 'none';
+                        patientLogin.style.display = 'block';
+                        loginCard.classList.add('patient-login-card');
+                        loginContainer.classList.add('patient-login-container');
+                        
+                        // Update decorations
+                        decorations[0].classList.add('patient-decoration-1');
+                        decorations[1].classList.add('patient-decoration-2');
+                        decorations[2].classList.add('patient-decoration-3');
+                    }
+                });
+            });
+            
+            // Toggle password visibility for doctor
+            const toggleDoctorPassword = document.getElementById('toggleDoctorPassword');
+            const doctorPasswordInput = document.getElementById('doctorPassword');
+            
+            toggleDoctorPassword.addEventListener('click', function() {
+                const type = doctorPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                doctorPasswordInput.setAttribute('type', type);
+                
+                // Toggle eye icon
+                if (type === 'text') {
+                    toggleDoctorPassword.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                    `;
+                } else {
+                    toggleDoctorPassword.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    `;
+                }
+            });
+            
+            // Toggle password visibility for patient
+            const togglePatientPassword = document.getElementById('togglePatientPassword');
+            const patientPasswordInput = document.getElementById('patientPassword');
+            
+            togglePatientPassword.addEventListener('click', function() {
+                const type = patientPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                patientPasswordInput.setAttribute('type', type);
+                
+                // Toggle eye icon
+                if (type === 'text') {
+                    togglePatientPassword.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                    `;
+                } else {
+                    togglePatientPassword.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    `;
+                }
+            });
+            
+            // Form submission for doctor
+            const doctorLoginForm = document.getElementById('doctorLoginForm');
+            
+            doctorLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('doctorEmail').value;
+                const password = document.getElementById('doctorPassword').value;
+                
+                // Basic validation
+                if (!email || !password) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                // Simulate login process
+                const loginBtn = doctorLoginForm.querySelector('.login-btn');
+                const originalText = loginBtn.innerHTML;
+                
+                loginBtn.innerHTML = `
+                    <svg class="animate-rotate-slow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                    <span>Signing In...</span>
+                `;
+                loginBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Redirect to the doctor dashboard page
+                    window.location.href = 'index.html';
+                }, 1500);
+            });
+            
+            // Form submission for patient
+            const patientLoginForm = document.getElementById('patientLoginForm');
+            
+            patientLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('patientEmail').value;
+                const password = document.getElementById('patientPassword').value;
+                
+                // Basic validation
+                if (!email || !password) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                // Simulate login process
+                const loginBtn = patientLoginForm.querySelector('.login-btn');
+                const originalText = loginBtn.innerHTML;
+                
+                loginBtn.innerHTML = `
+                    <svg class="animate-rotate-slow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                    <span>Signing In...</span>
+                `;
+                loginBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Redirect to the patient dashboard page
+                    window.location.href = 'prakruti-parikshan.html';
+                }, 1500);
+            });
+        });
+    </script>
+</body> 
+</html>

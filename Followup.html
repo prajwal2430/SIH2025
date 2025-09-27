@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayurjivan- Follow-ups</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link rel="stylesheet" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900">
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+        /* Ayurvedic Color Palette */
+        :root {
+            --ayurveda-primary: #2E7D32; /* Deep green */
+            --ayurveda-secondary: #8BC34A; /* Light green */
+            --ayurveda-accent: #FF9800; /* Warm orange */
+            --ayurveda-neutral: #795548; /* Earthy brown */
+            --ayurveda-light: #F1F8E9; /* Very light green */
+            --ayurveda-dark: #1B5E20; /* Dark green */
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Animation classes */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-left {
+            animation: slideInLeft 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-right {
+            animation: slideInRight 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        .animate-rotate-slow {
+            animation: rotate 10s infinite linear;
+        }
+        
+        /* Ayurvedic Styling */
+        .ayurveda-bg {
+            background-color: var(--ayurveda-light);
+        }
+        
+        .ayurveda-sidebar {
+            background-color: white;
+            border-right: 1px solid #E0E0E0;
+        }
+        
+        .ayurveda-primary {
+            color: var(--ayurveda-primary);
+        }
+        
+        .ayurveda-primary-bg {
+            background-color: var(--ayurveda-primary);
+        }
+        
+        .ayurveda-secondary {
+            color: var(--ayurveda-secondary);
+        }
+        
+        .ayurveda-secondary-bg {
+            background-color: var(--ayurveda-secondary);
+        }
+        
+        .ayurveda-accent {
+            color: var(--ayurveda-accent);
+        }
+        
+        .ayurveda-accent-bg {
+            background-color: var(--ayurveda-accent);
+        }
+        
+        .ayurveda-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E0E0E0;
+            transition: all 0.3s ease;
+        }
+        
+        .ayurveda-card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(46, 125, 50, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .sidebar-item:hover::before {
+            left: 100%;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #F1F8E9;
+        }
+        
+        .sidebar-item.active {
+            background-color: #E8F5E9;
+            border-left: 4px solid var(--ayurveda-primary);
+        }
+        
+        .dosha-vata { color: #8BC34A; }
+        .dosha-pitta { color: #FF9800; }
+        .dosha-kapha { color: #3F51B5; }
+        
+        /* Stagger animations */
+        .animation-delay-100 {
+            animation-delay: 0.1s;
+        }
+        
+        .animation-delay-200 {
+            animation-delay: 0.2s;
+        }
+        
+        .animation-delay-300 {
+            animation-delay: 0.3s;
+        }
+        
+        .animation-delay-400 {
+            animation-delay: 0.4s;
+        }
+        
+        .animation-delay-500 {
+            animation-delay: 0.5s;
+        }
+        
+        /* Ayurvedic decorative elements */
+        .ayurveda-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%232e7d32' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        
+        .doctor-header {
+            background: linear-gradient(135deg, var(--ayurveda-primary) 0%, var(--ayurveda-dark) 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Follow-up specific styles */
+        .status-pending {
+            background-color: #FFF3E0;
+            color: #FF9800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-completed {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-overdue {
+            background-color: #FFEBEE;
+            color: #F44336;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .followup-item {
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .followup-item:hover {
+            border-left-color: var(--ayurveda-primary);
+            background-color: #F9FBE7;
+        }
+        
+        .followup-item.pending {
+            border-left-color: #FF9800;
+        }
+        
+        .followup-item.completed {
+            border-left-color: #2E7D32;
+        }
+        
+        .followup-item.overdue {
+            border-left-color: #F44336;
+        }
+        
+        .priority-high {
+            border-left: 4px solid #F44336;
+        }
+        
+        .priority-medium {
+            border-left: 4px solid #FF9800;
+        }
+        
+        .priority-low {
+            border-left: 4px solid #8BC34A;
+        }
+        
+        .tab-button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .tab-button.active {
+            background-color: var(--ayurveda-primary);
+            color: white;
+        }
+        
+        .tab-button:hover:not(.active) {
+            background-color: #E8F5E9;
+        }
+    </style>
+</head>
+<body class="ayurveda-bg">
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+        <div class="layout-container flex h-full grow flex-col">
+            <div class="gap-1 px-6 flex flex-1 justify-center py-5">
+                <!-- Sidebar -->
+                <div class="layout-content-container flex flex-col w-80 ayurveda-sidebar">
+                    <div class="flex h-full min-h-[700px] flex-col justify-between p-4 ayurveda-pattern">
+                        <div class="flex flex-col gap-4">
+                            <div class="flex items-center gap-3 p-3 rounded-lg ayurveda-primary-bg">
+                                <div class="text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path>
+                                        <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
+                                        <path d="M12 2v20"></path>
+                                        <path d="M2 12h20"></path>
+                                    </svg>
+                                </div>
+                                <h1 class="text-white text-lg font-bold leading-normal">Ayurjivan</h1>
+								<a href="dashboard_patient_profile.html">
+                            </div>
+                            <div class="flex flex-col gap-2 mt-4">
+                                <a href="index.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-100">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M224,115.55V208a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V168a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v40a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V115.55a16,16,0,0,1,5.17-11.78l80-75.48.11-.11a16,16,0,0,1,21.53,0,1.14,1.14,0,0,0,.11.11l80,75.48A16,16,0,0,1,224,115.55Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Dashboard</p>
+                                </a>
+                                <a href="dashboard_patient_profile.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-200">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Patients</p> 
+                                </a>
+                                <a href="counsaltation_queue.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-300">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm104,56H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm0,64H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm112-24a8,8,0,0,1-3.76,6.78l-64,40A8,8,0,0,1,168,200V120a8,8,0,0,1,12.24-6.78l64,40A8,8,0,0,1,248,160Zm-23.09,0L184,134.43v51.14Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Consultation Queue</p>
+                                </a>
+                                <a href="plan.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-400">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Therapy Plans</p>
+                                </a>
+                                <a href="live_monitoring.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-500">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Live Monitoring</p>
+                                </a>
+                                <a href="followup.html" class="sidebar-item active flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-100">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-96-88v64a8,8,0,0,1-16,0V132.94l-4.42,2.22a8,8,0,0,1-7.16-14.32l16-8A8,8,0,0,1,112,120Zm59.16,30.45L152,176h16a8,8,0,0,1,0,16H136a8,8,0,0,1-6.4-12.8l28.78-38.37A8,8,0,1,0,145.07,132a8,8,0,1,1-13.85-8A24,24,0,0,1,176,136,23.76,23.76,0,0,1,171.16,150.45Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Follow-ups</p>
+                                </a>
+                                <a href="dashboard_msg.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-200">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128ZM84,116a12,12,0,1,0,12,12A12,12,0,0,0,84,116Zm88,0a12,12,0,1,0,12,12A12,12,0,0,0,172,116Zm60,12A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Messages</p>
+                                </a>
+                                <a href="anylytics_report.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-300">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0v94.37L90.73,98a8,8,0,0,1,10.07-.38l58.81,44.11L218.73,90a8,8,0,1,1,10.54,12l-64,56a8,8,0,0,1-10.07.38L96.39,114.29,40,163.63V200H224A8,8,0,0,1,232,208Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Analytics</p>
+                                </a>
+                                <a href="notifications.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-400">
+                                    <div class="ayurveda-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Notifications</p>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <a href="settings.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-500">
+                                <div class="ayurveda-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                        <path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5.48,1.74,73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48-1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14,8,8,0,0,0,5.1-2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-gray-800 text-sm font-medium leading-normal">Settings</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+                    <div class="doctor-header animate-fade-in">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-2xl font-bold">Follow-up Management</h1>
+                                <p class="text-green-100 mt-1">Track patient progress and schedule follow-ups</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="bg-green-800 p-2 rounded-full">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Dr. Rajesh Sharma</p>
+                                    <p class="text-green-100 text-sm">Ayurvedic Physician</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col gap-6 p-4">
+                        <!-- Stats Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="ayurveda-card flex flex-col gap-4 p-6 animate-fade-in animation-delay-100">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-gray-700 text-lg font-semibold leading-normal">Pending Follow-ups</p>
+                                    <div class="p-2 rounded-full bg-orange-50">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <p class="ayurveda-primary tracking-light text-4xl font-bold leading-tight animate-pulse-slow">8</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-orange-600 text-sm font-medium">Due this week</p>
+                                    <svg class="w-4 h-4 fill-current text-orange-600 animate-bounce-slow" viewBox="0 0 24 24">
+                                        <path d="M12 4l-6 6h12z"></path>
+                                    </svg>
+                                    <span class="text-orange-600 text-sm font-medium">3</span>
+                                </div>
+                            </div>
+                            <div class="ayurveda-card flex flex-col gap-4 p-6 animate-fade-in animation-delay-200">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-gray-700 text-lg font-semibold leading-normal">Overdue Follow-ups</p>
+                                    <div class="p-2 rounded-full bg-red-50">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F44336" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <p class="ayurveda-primary tracking-light text-4xl font-bold leading-tight animate-pulse-slow">2</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-red-600 text-sm font-medium">Require attention</p>
+                                    <svg class="w-4 h-4 fill-current text-red-600 animate-bounce-slow" viewBox="0 0 24 24">
+                                        <path d="M12 4l-6 6h12z"></path>
+                                    </svg>
+                                    <span class="text-red-600 text-sm font-medium">1 critical</span>
+                                </div>
+                            </div>
+                            <div class="ayurveda-card flex flex-col gap-4 p-6 animate-fade-in animation-delay-300">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-gray-700 text-lg font-semibold leading-normal">Completed This Month</p>
+                                    <div class="p-2 rounded-full bg-green-50">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <p class="ayurveda-primary tracking-light text-4xl font-bold leading-tight animate-pulse-slow">24</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-green-600 text-sm font-medium">Success rate: 92%</p>
+                                    <svg class="w-4 h-4 fill-current text-green-600 animate-bounce-slow" viewBox="0 0 24 24">
+                                        <path d="M12 4l-6 6h12z"></path>
+                                    </svg>
+                                    <span class="text-green-600 text-sm font-medium">5%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabs for Follow-up Categories -->
+                        <div class="ayurveda-card p-6 animate-fade-in animation-delay-400">
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <div class="tab-button active" data-tab="all">All Follow-ups</div>
+                                <div class="tab-button" data-tab="pending">Pending</div>
+                                <div class="tab-button" data-tab="overdue">Overdue</div>
+                                <div class="tab-button" data-tab="completed">Completed</div>
+                                <div class="tab-button" data-tab="scheduled">Scheduled</div>
+                            </div>
+                            
+                            <!-- Follow-up List -->
+                            <div class="flex flex-col gap-4">
+                                <!-- Follow-up Item 1 -->
+                                <div class="followup-item pending ayurveda-card p-4 flex flex-col gap-3 animate-slide-in-right animation-delay-100">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                                                <span class="ayurveda-primary font-bold">PS</span>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-semibold">Priya Sharma</h3>
+                                                <p class="text-gray-600 text-sm">Vata-Pitta | Last visit: 15 Oct 2023</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="status-pending">Pending</span>
+                                            <span class="priority-high text-xs font-medium px-2 py-1 rounded">High Priority</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-gray-700">Follow-up required for Panchakarma therapy progress</p>
+                                            <p class="text-sm text-gray-500 mt-1">Scheduled: <span class="font-medium">25 Oct 2023, 10:00 AM</span></p>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button class="px-3 py-1 bg-green-100 text-green-800 rounded-lg text-sm font-medium hover:bg-green-200 transition">Reschedule</button>
+                                            <button class="px-3 py-1 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition">Mark Complete</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Follow-up Item 2 -->
+                                <div class="followup-item overdue ayurveda-card p-4 flex flex-col gap-3 animate-slide-in-right animation-delay-200">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                                                <span class="ayurveda-accent font-bold">AK</span>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-semibold">Amit Kumar</h3>
+                                                <p class="text-gray-600 text-sm">Pitta-Kapha | Last visit: 5 Oct 2023</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="status-overdue">Overdue</span>
+                                            <span class="priority-medium text-xs font-medium px-2 py-1 rounded">Medium Priority</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-gray-700">Follow-up for Abhyanga therapy - patient reported mild discomfort</p>
+                                            <p class="text-sm text-red-500 mt-1">Was due: <span class="font-medium">18 Oct 2023</span></p>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button class="px-3 py-1 bg-red-100 text-red-800 rounded-lg text-sm font-medium hover:bg-red-200 transition">Contact Now</button>
+                                            <button class="px-3 py-1 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition">Schedule</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Follow-up Item 3 -->
+                                <div class="followup-item completed ayurveda-card p-4 flex flex-col gap-3 animate-slide-in-right animation-delay-300">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                                <span class="dosha-kapha font-bold">MJ</span>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-semibold">Meera Joshi</h3>
+                                                <p class="text-gray-600 text-sm">Kapha | Last visit: 20 Oct 2023</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="status-completed">Completed</span>
+                                            <span class="priority-low text-xs font-medium px-2 py-1 rounded">Low Priority</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-gray-700">Routine follow-up for dietary adjustments - patient responding well</p>
+                                            <p class="text-sm text-gray-500 mt-1">Completed: <span class="font-medium">22 Oct 2023, 2:30 PM</span></p>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button class="px-3 py-1 bg-gray-100 text-gray-800 rounded-lg text-sm font-medium hover:bg-gray-200 transition">View Notes</button>
+                                            <button class="px-3 py-1 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition">Schedule Next</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Follow-up Item 4 -->
+                                <div class="followup-item pending ayurveda-card p-4 flex flex-col gap-3 animate-slide-in-right animation-delay-400">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                                                <span class="text-purple-600 font-bold">RS</span>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-semibold">Rohit Singh</h3>
+                                                <p class="text-gray-600 text-sm">Vata | Last visit: 12 Oct 2023</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="status-pending">Pending</span>
+                                            <span class="priority-medium text-xs font-medium px-2 py-1 rounded">Medium Priority</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-gray-700">Follow-up for Shirodhara therapy - assess stress reduction</p>
+                                            <p class="text-sm text-gray-500 mt-1">Scheduled: <span class="font-medium">28 Oct 2023, 11:00 AM</span></p>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button class="px-3 py-1 bg-green-100 text-green-800 rounded-lg text-sm font-medium hover:bg-green-200 transition">Reschedule</button>
+                                            <button class="px-3 py-1 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition">Mark Complete</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Follow-ups Calendar -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="ayurveda-card p-6 animate-slide-in-left animation-delay-500">
+                                <h2 class="text-lg font-semibold mb-4">Upcoming Follow-ups</h2>
+                                <div class="flex flex-col gap-3">
+                                    <!-- Calendar Item 1 -->
+                                    <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
+                                        <div class="w-12 h-12 bg-green-100 rounded-lg flex flex-col items-center justify-center">
+                                            <span class="text-green-800 font-bold text-sm">25</span>
+                                            <span class="text-green-600 text-xs">OCT</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="font-medium">Priya Sharma</h3>
+                                            <p class="text-gray-600 text-sm">10:00 AM - Panchakarma follow-up</p>
+                                        </div>
+                                        <span class="status-pending text-xs">Pending</span>
+                                    </div>
+                                    
+                                    <!-- Calendar Item 2 -->
+                                    <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
+                                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex flex-col items-center justify-center">
+                                            <span class="text-orange-800 font-bold text-sm">28</span>
+                                            <span class="text-orange-600 text-xs">OCT</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="font-medium">Rohit Singh</h3>
+                                            <p class="text-gray-600 text-sm">11:00 AM - Shirodhara assessment</p>
+                                        </div>
+                                        <span class="status-pending text-xs">Pending</span>
+                                    </div>
+                                    
+                                    <!-- Calendar Item 3 -->
+                                    <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-green-50 transition">
+                                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex flex-col items-center justify-center">
+                                            <span class="text-blue-800 font-bold text-sm">30</span>
+                                            <span class="text-blue-600 text-xs">OCT</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="font-medium">Sanjay Patel</h3>
+                                            <p class="text-gray-600 text-sm">3:00 PM - Dietary consultation</p>
+                                        </div>
+                                        <span class="status-pending text-xs">Pending</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="ayurveda-card p-6 animate-slide-in-right animation-delay-500">
+                                <h2 class="text-lg font-semibold mb-4">Schedule New Follow-up</h2>
+                                <form class="flex flex-col gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Patient</label>
+                                        <select class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                            <option>Select a patient</option>
+                                            <option>Priya Sharma</option>
+                                            <option>Amit Kumar</option>
+                                            <option>Meera Joshi</option>
+                                            <option>Rohit Singh</option>
+                                            <option>Sanjay Patel</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Follow-up Type</label>
+                                        <select class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                            <option>Routine check-up</option>
+                                            <option>Therapy progress</option>
+                                            <option>Dietary consultation</option>
+                                            <option>Symptom assessment</option>
+                                            <option>Medication review</option>
+                                        </select>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                                            <input type="date" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                                            <input type="time" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                                        <div class="flex gap-2">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="priority" class="mr-1" checked>
+                                                <span class="text-sm">Low</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="priority" class="mr-1">
+                                                <span class="text-sm">Medium</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="priority" class="mr-1">
+                                                <span class="text-sm">High</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="mt-2 px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition">Schedule Follow-up</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // In a real application, you would filter the follow-up list here
+                    // based on the data-tab attribute
+                });
+            });
+            
+            // Add active state to sidebar items on click
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.sidebar-item').forEach(i => {
+                        i.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+            
+            // Add animation to elements after they're created
+            setTimeout(() => {
+                document.querySelectorAll('.animate-fade-in, .animate-slide-in-left, .animate-slide-in-right').forEach((element, index) => {
+                    element.style.animationDelay = `${0.1 * index}s`;
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

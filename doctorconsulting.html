@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayurjivan - Doctor Consulting</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link rel="stylesheet" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900">
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+        /* Patient Theme Color Palette */
+        :root {
+            --patient-primary: #1565C0; /* Patient blue */
+            --patient-secondary: #64B5F6; /* Light blue */
+            --patient-accent: #FF9800; /* Warm orange */
+            --patient-neutral: #546E7A; /* Blue gray */
+            --patient-light: #E3F2FD; /* Very light blue */
+            --patient-dark: #0D47A1; /* Dark blue */
+            --vata-color: #8BC34A; /* Green for Vata */
+            --pitta-color: #FF9800; /* Orange for Pitta */
+            --kapha-color: #3F51B5; /* Blue for Kapha */
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Animation classes */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-left {
+            animation: slideInLeft 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-right {
+            animation: slideInRight 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        .animate-rotate-slow {
+            animation: rotate 10s infinite linear;
+        }
+        
+        /* Patient Theme Styling */
+        .patient-bg {
+            background-color: var(--patient-light);
+        }
+        
+        .patient-sidebar {
+            background-color: white;
+            border-right: 1px solid #E0E0E0;
+        }
+        
+        .patient-primary {
+            color: var(--patient-primary);
+        }
+        
+        .patient-primary-bg {
+            background-color: var(--patient-primary);
+        }
+        
+        .patient-secondary {
+            color: var(--patient-secondary);
+        }
+        
+        .patient-secondary-bg {
+            background-color: var(--patient-secondary);
+        }
+        
+        .patient-accent {
+            color: var(--patient-accent);
+        }
+        
+        .patient-accent-bg {
+            background-color: var(--patient-accent);
+        }
+        
+        .patient-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E0E0E0;
+            transition: all 0.3s ease;
+        }
+        
+        .patient-card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(21, 101, 192, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .sidebar-item:hover::before {
+            left: 100%;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #E3F2FD;
+        }
+        
+        .sidebar-item.active {
+            background-color: #E3F2FD;
+            border-left: 4px solid var(--patient-primary);
+        }
+        
+        .dosha-vata { color: var(--vata-color); }
+        .dosha-pitta { color: var(--pitta-color); }
+        .dosha-kapha { color: var(--kapha-color); }
+        
+        /* Stagger animations */
+        .animation-delay-100 {
+            animation-delay: 0.1s;
+        }
+        
+        .animation-delay-200 {
+            animation-delay: 0.2s;
+        }
+        
+        .animation-delay-300 {
+            animation-delay: 0.3s;
+        }
+        
+        .animation-delay-400 {
+            animation-delay: 0.4s;
+        }
+        
+        .animation-delay-500 {
+            animation-delay: 0.5s;
+        }
+        
+        /* Patient decorative elements */
+        .patient-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%231565C0' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        
+        .patient-header {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, var(--patient-dark) 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Doctor Consulting Styles */
+        .doctor-tabs {
+            display: flex;
+            border-bottom: 1px solid #E0E0E0;
+            margin-bottom: 20px;
+        }
+        
+        .doctor-tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .doctor-tab.active {
+            border-bottom-color: var(--patient-primary);
+            color: var(--patient-primary);
+        }
+        
+        .doctor-tab:hover:not(.active) {
+            background-color: #F5F9FF;
+        }
+        
+        .doctor-card {
+            display: flex;
+            padding: 20px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .doctor-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 20px;
+            background-color: #E3F2FD;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--patient-primary);
+            font-weight: bold;
+        }
+        
+        .doctor-info {
+            flex: 1;
+        }
+        
+        .doctor-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .doctor-specialty {
+            color: var(--patient-neutral);
+            margin-bottom: 10px;
+        }
+        
+        .doctor-rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .star {
+            color: #FFC107;
+            margin-right: 2px;
+        }
+        
+        .doctor-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-primary {
+            background-color: var(--patient-primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--patient-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--patient-primary);
+            color: var(--patient-primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: #E3F2FD;
+        }
+        
+        .appointment-form {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--patient-primary);
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .time-slot {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #E0E0E0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot:hover {
+            background-color: #F5F9FF;
+        }
+        
+        .time-slot.selected {
+            background-color: var(--patient-primary);
+            color: white;
+            border-color: var(--patient-primary);
+        }
+        
+        .time-slot.unavailable {
+            background-color: #F5F5F5;
+            color: #9E9E9E;
+            cursor: not-allowed;
+        }
+        
+        .chat-container {
+            display: flex;
+            height: 500px;
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .chat-sidebar {
+            width: 300px;
+            border-right: 1px solid #E0E0E0;
+            background-color: #FAFAFA;
+        }
+        
+        .chat-list {
+            padding: 10px;
+        }
+        
+        .chat-item {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .chat-item:hover {
+            background-color: #E3F2FD;
+        }
+        
+        .chat-item.active {
+            background-color: #E3F2FD;
+            border-left: 4px solid var(--patient-primary);
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #E0E0E0;
+            background-color: white;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+        }
+        
+        .message.received {
+            align-self: flex-start;
+            background-color: #F0F0F0;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message.sent {
+            align-self: flex-end;
+            background-color: var(--patient-primary);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message-time {
+            font-size: 12px;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #E0E0E0;
+            background-color: white;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 24px;
+            outline: none;
+        }
+        
+        .chat-input button {
+            margin-left: 10px;
+            background: var(--patient-primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .appointment-card {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .appointment-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .status-upcoming {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+        }
+        
+        .status-completed {
+            background-color: #F5F5F5;
+            color: #616161;
+        }
+        
+        .status-cancelled {
+            background-color: #FFEBEE;
+            color: #C62828;
+        }
+        
+        .appointment-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .appointment-info h3 {
+            margin-bottom: 5px;
+        }
+        
+        .appointment-date {
+            color: var(--patient-neutral);
+        }
+        
+        /* Section Visibility */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .doctor-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .doctor-avatar {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .doctor-actions {
+                justify-content: center;
+            }
+            
+            .chat-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .chat-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #E0E0E0;
+            }
+            
+            .time-slots {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body class="patient-bg" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col">
+            <div class="gap-1 px-6 flex flex-1 justify-center py-5">
+                <!-- Sidebar -->
+                <div class="layout-content-container flex flex-col w-80 patient-sidebar">
+                    <div class="flex h-full min-h-[700px] flex-col justify-between p-4 patient-pattern">
+                        <div class="flex flex-col gap-4">
+                            <div class="flex items-center gap-3 p-3 rounded-lg patient-primary-bg">
+                                <div class="text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                                <h1 class="text-white text-lg font-bold leading-normal">Ayurjivan</h1>
+                            </div>
+                            <div class="flex flex-col gap-2 mt-4">
+                                <a href="patient_dashboard.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-100" data-section="dashboard">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M224,115.55V208a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V168a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v40a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V115.55a16,16,0,0,1,5.17-11.78l80-75.48.11-.11a16,16,0,0,1,21.53,0,1.14,1.14,0,0,0,.11.11l80,75.48A16,16,0,0,1,224,115.55Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Dashboard</p>
+                                </a>
+                                <a href="prakruti-parikshan.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-200" data-section="prakruti">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Prakruti</p> 
+                                </a>
+                                <a href="doctorconsulting.html" class="sidebar-item active flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-300" data-section="doctor">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M232,104v48a16,16,0,0,1-16,16H168v40a16,16,0,0,1-16,16H104a16,16,0,0,1-16-16V168H40a16,16,0,0,1-16-16V104A16,16,0,0,1,40,88H88V48a16,16,0,0,1,16-16h48a16,16,0,0,1,16,16V88h48A16,16,0,0,1,232,104Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Doctor Consulting</p>
+                                </a>
+                                <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-400" data-section="therapy">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M240,126.31,136.65,22.34A16,16,0,0,0,124.69,16h-.23a16,16,0,0,0-11.89,5.28L41.6,88.82A16,16,0,0,0,37.8,100l-1.79,7.15a16,16,0,0,0,4.75,15.53l98,98a16,16,0,0,0,11.32,4.69h.12a16,16,0,0,0,11.32-4.69l82.06-82.06A16,16,0,0,0,240,126.31Zm-16,5.25-82.06,82.06L50.34,109.06,124.69,34.34,218.34,128Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Therapy</p>
+                                </a>
+                                <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-500" data-section="analysis">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0v94.37L90.73,98a8,8,0,0,1,10.07-.38l58.81,44.11L218.73,90a8,8,0,1,1,10.54,12l-64,56a8,8,0,0,1-10.07.38L96.39,114.29,40,163.63V200H224A8,8,0,0,1,232,208Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Analysis</p>
+                                </a>
+                                <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-100" data-section="feedback">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M216,40H40A16,16,0,0,0,24,56V184a16,16,0,0,0,16,16H99.47l14.81,24.23a16,16,0,0,0,27.41.06L156.53,200H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,144H156.53a16.07,16.07,0,0,0-13.69,7.71L128,216.9,113.16,191.71A16.07,16.07,0,0,0,99.47,184H40V56H216V184ZM80,112a12,12,0,1,1,12,12A12,12,0,0,1,80,112Zm48,0a12,12,0,1,1,12,12A12,12,0,0,1,128,112Zm48,0a12,12,0,1,1,12,12A12,12,0,0,1,176,112Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Feedback</p>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-500" data-section="settings">
+                                <div class="patient-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                        <path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5.48,1.74,73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48-1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14,8,8,0,0,0,5.1-2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-gray-800 text-sm font-medium leading-normal">Settings</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+                    <!-- Doctor Consulting Section -->
+                    <div id="doctor" class="section active">
+                        <div class="patient-header animate-fade-in">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h1 class="text-2xl font-bold">Doctor Consulting</h1>
+                                    <p class="text-blue-100 mt-1">Connect with Ayurvedic specialists for personalized care</p>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="bg-blue-800 p-2 rounded-full">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Priya Sharma</p>
+                                        <p class="text-blue-100 text-sm">Patient ID: AYU-2024-001</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Doctor Tabs -->
+                        <div class="doctor-tabs">
+                            <div class="doctor-tab active" data-tab="find-doctor">Find a Doctor</div>
+                            <div class="doctor-tab" data-tab="my-doctors">My Doctors</div>
+                            <div class="doctor-tab" data-tab="appointments">Appointments</div>
+                            <div class="doctor-tab" data-tab="messages">Messages</div>
+                        </div>
+                        
+                        <!-- Find a Doctor Tab -->
+                        <div id="find-doctor" class="tab-content active">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Doctor 1 -->
+                                <div class="patient-card doctor-card animate-fade-in animation-delay-100">
+                                    <div class="doctor-avatar">RS</div>
+                                    <div class="doctor-info">
+                                        <div class="doctor-name">Dr. Rajesh Sharma</div>
+                                        <div class="doctor-specialty">Panchakarma Specialist • 15 years experience</div>
+                                        <div class="doctor-rating">
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="ml-2">4.9 (128 reviews)</span>
+                                        </div>
+                                        <div class="doctor-actions">
+                                            <button class="btn btn-primary book-appointment" data-doctor="Dr. Rajesh Sharma">Book Appointment</button>
+                                            <button class="btn btn-outline view-profile" data-doctor="Dr. Rajesh Sharma">View Profile</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Doctor 2 -->
+                                <div class="patient-card doctor-card animate-fade-in animation-delay-200">
+                                    <div class="doctor-avatar">PM</div>
+                                    <div class="doctor-info">
+                                        <div class="doctor-name">Dr. Priya Mehta</div>
+                                        <div class="doctor-specialty">Women's Health • 12 years experience</div>
+                                        <div class="doctor-rating">
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="ml-2">4.8 (96 reviews)</span>
+                                        </div>
+                                        <div class="doctor-actions">
+                                            <button class="btn btn-primary book-appointment" data-doctor="Dr. Priya Mehta">Book Appointment</button>
+                                            <button class="btn btn-outline view-profile" data-doctor="Dr. Priya Mehta">View Profile</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Doctor 3 -->
+                                <div class="patient-card doctor-card animate-fade-in animation-delay-300">
+                                    <div class="doctor-avatar">AP</div>
+                                    <div class="doctor-info">
+                                        <div class="doctor-name">Dr. Anil Patel</div>
+                                        <div class="doctor-specialty">Digestive Disorders • 20 years experience</div>
+                                        <div class="doctor-rating">
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">☆</span>
+                                            <span class="ml-2">4.7 (142 reviews)</span>
+                                        </div>
+                                        <div class="doctor-actions">
+                                            <button class="btn btn-primary book-appointment" data-doctor="Dr. Anil Patel">Book Appointment</button>
+                                            <button class="btn btn-outline view-profile" data-doctor="Dr. Anil Patel">View Profile</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Doctor 4 -->
+                                <div class="patient-card doctor-card animate-fade-in animation-delay-400">
+                                    <div class="doctor-avatar">SK</div>
+                                    <div class="doctor-info">
+                                        <div class="doctor-name">Dr. Sunita Kumar</div>
+                                        <div class="doctor-specialty">Mental Wellness • 10 years experience</div>
+                                        <div class="doctor-rating">
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="star">★</span>
+                                            <span class="ml-2">4.9 (87 reviews)</span>
+                                        </div>
+                                        <div class="doctor-actions">
+                                            <button class="btn btn-primary book-appointment" data-doctor="Dr. Sunita Kumar">Book Appointment</button>
+                                            <button class="btn btn-outline view-profile" data-doctor="Dr. Sunita Kumar">View Profile</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- My Doctors Tab -->
+                        <div id="my-doctors" class="tab-content">
+                            <div class="patient-card p-6">
+                                <h2 class="text-xl font-bold mb-4">My Ayurvedic Doctors</h2>
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between p-4 border rounded-lg">
+                                        <div class="flex items-center">
+                                            <div class="doctor-avatar mr-4">RS</div>
+                                            <div>
+                                                <div class="doctor-name">Dr. Rajesh Sharma</div>
+                                                <div class="doctor-specialty">Primary Ayurvedic Physician</div>
+                                            </div>
+                                        </div>
+                                        <div class="doctor-actions">
+                                            <button class="btn btn-primary">Message</button>
+                                            <button class="btn btn-outline">Book Follow-up</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between p-4 border rounded-lg">
+                                        <div class="flex items-center">
+                                            <div class="doctor-avatar mr-4">PM</div>
+                                            <div>
+                                                <div class="doctor-name">Dr. Priya Mehta</div>
+                                                <div class="doctor-specialty">Women's Health Specialist</div>
+                                            </div>
+                                        </div>
+                                        <div class="doctor-actions">
+                                            <button class="btn btn-primary">Message</button>
+                                            <button class="btn btn-outline">Book Follow-up</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Appointments Tab -->
+                        <div id="appointments" class="tab-content">
+                            <div class="patient-card p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-bold">My Appointments</h2>
+                                    <button class="btn btn-primary" id="new-appointment-btn">New Appointment</button>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <!-- Upcoming Appointment -->
+                                    <div class="appointment-card patient-card">
+                                        <div class="appointment-status status-upcoming">Upcoming</div>
+                                        <div class="appointment-details">
+                                            <div class="appointment-info">
+                                                <h3>Consultation with Dr. Rajesh Sharma</h3>
+                                                <p class="appointment-date">Tomorrow, 10:00 AM - 10:45 AM</p>
+                                                <p>Video Consultation</p>
+                                            </div>
+                                            <div class="appointment-actions">
+                                                <button class="btn btn-outline">Reschedule</button>
+                                                <button class="btn btn-outline" style="color: #C62828; border-color: #C62828;">Cancel</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Completed Appointment -->
+                                    <div class="appointment-card patient-card">
+                                        <div class="appointment-status status-completed">Completed</div>
+                                        <div class="appointment-details">
+                                            <div class="appointment-info">
+                                                <h3>Follow-up with Dr. Priya Mehta</h3>
+                                                <p class="appointment-date">June 15, 2023, 2:30 PM - 3:15 PM</p>
+                                                <p>In-person Consultation</p>
+                                            </div>
+                                            <div class="appointment-actions">
+                                                <button class="btn btn-outline">View Notes</button>
+                                                <button class="btn btn-primary">Book Follow-up</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Messages Tab -->
+                        <div id="messages" class="tab-content">
+                            <div class="chat-container patient-card">
+                                <div class="chat-sidebar">
+                                    <div class="chat-list">
+                                        <div class="chat-item active">
+                                            <div class="font-semibold">Dr. Rajesh Sharma</div>
+                                            <div class="text-sm text-gray-500">Hi Priya, how are you feeling today?</div>
+                                        </div>
+                                        <div class="chat-item">
+                                            <div class="font-semibold">Dr. Priya Mehta</div>
+                                            <div class="text-sm text-gray-500">Your test results are in. Let's discuss...</div>
+                                        </div>
+                                        <div class="chat-item">
+                                            <div class="font-semibold">Dr. Anil Patel</div>
+                                            <div class="text-sm text-gray-500">I've reviewed your dietary plan...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chat-main">
+                                    <div class="chat-header">
+                                        <div class="font-semibold">Dr. Rajesh Sharma</div>
+                                        <div class="text-sm text-gray-500">Online - Last seen 2 hours ago</div>
+                                    </div>
+                                    <div class="chat-messages">
+                                        <div class="message received">
+                                            <div>Hello Priya, how are you feeling after starting the new herbal formulation?</div>
+                                            <div class="message-time">10:30 AM</div>
+                                        </div>
+                                        <div class="message sent">
+                                            <div>Hello Doctor, I'm feeling better. The digestion issues have improved.</div>
+                                            <div class="message-time">10:32 AM</div>
+                                        </div>
+                                        <div class="message received">
+                                            <div>That's good to hear. Any side effects or discomfort?</div>
+                                            <div class="message-time">10:33 AM</div>
+                                        </div>
+                                        <div class="message sent">
+                                            <div>No major issues, just a mild headache yesterday evening.</div>
+                                            <div class="message-time">10:35 AM</div>
+                                        </div>
+                                        <div class="message received">
+                                            <div>That should subside as your body adjusts. Continue with the regimen and let me know if it persists.</div>
+                                            <div class="message-time">10:36 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="chat-input">
+                                        <input type="text" placeholder="Type a message...">
+                                        <button>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Other sections would be implemented similarly -->
+                    <div id="dashboard" class="section">
+                        <!-- Dashboard content would be here -->
+                    </div>
+                    
+                    <div id="prakruti" class="section">
+                        <!-- Prakruti content would be here -->
+                    </div>
+
+                    <div id="therapy" class="section">
+                        <!-- Therapy content would be here -->
+                    </div>
+
+                    <div id="analysis" class="section">
+                        <!-- Analysis content would be here -->
+                    </div>
+
+                    <div id="feedback" class="section">
+                        <!-- Feedback content would be here -->
+                    </div>
+
+                    <div id="settings" class="section">
+                        <!-- Settings content would be here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="appointmentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="patient-card w-full max-w-md mx-4">
+            <div class="p-6">
+                <h3 class="text-xl font-bold mb-4">Book Appointment</h3>
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label class="form-label">Doctor</label>
+                        <input type="text" class="form-input" id="appointmentDoctor" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="appointmentDate" min="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time Slot</label>
+                        <div class="time-slots" id="timeSlots">
+                            <!-- Time slots will be generated here -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Consultation Type</label>
+                        <select class="form-select" id="consultationType">
+                            <option value="video">Video Consultation</option>
+                            <option value="in-person">In-person Visit</option>
+                            <option value="phone">Phone Consultation</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason for Visit</label>
+                        <textarea class="form-textarea" id="visitReason" placeholder="Briefly describe your symptoms or concerns"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-3 mt-6">
+                        <button type="button" class="btn btn-outline" id="cancelAppointment">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Book Appointment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Profile Modal -->
+    <div id="doctorProfileModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="patient-card w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-6">
+                    <h3 class="text-xl font-bold">Doctor Profile</h3>
+                    <button id="closeProfileModal" class="text-gray-500 hover:text-gray-700">×</button>
+                </div>
+                
+                <div id="doctorProfileContent">
+                    <!-- Doctor profile content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample doctor data
+        const doctors = {
+            "Dr. Rajesh Sharma": {
+                specialty: "Panchakarma Specialist",
+                experience: "15 years",
+                rating: "4.9 (128 reviews)",
+                education: "BAMS, MD (Ayurveda), Panchakarma Specialist",
+                bio: "Dr. Rajesh Sharma is a renowned Panchakarma specialist with over 15 years of experience in traditional Ayurvedic treatments. He has successfully treated thousands of patients with chronic conditions using personalized Panchakarma protocols.",
+                specialties: ["Panchakarma", "Rheumatology", "Detoxification", "Chronic Disease Management"],
+                languages: ["Hindi", "English", "Sanskrit"],
+                availability: "Mon-Fri: 9 AM - 5 PM, Sat: 9 AM - 1 PM"
+            },
+            "Dr. Priya Mehta": {
+                specialty: "Women's Health",
+                experience: "12 years",
+                rating: "4.8 (96 reviews)",
+                education: "BAMS, MS (Ayurveda), Women's Health Specialist",
+                bio: "Dr. Priya Mehta specializes in women's health issues using Ayurvedic principles. She has extensive experience in treating hormonal imbalances, PCOS, menstrual disorders, and fertility issues.",
+                specialties: ["Women's Health", "Hormonal Balance", "PCOS", "Fertility"],
+                languages: ["Hindi", "English", "Gujarati"],
+                availability: "Mon-Wed-Fri: 10 AM - 6 PM, Tue-Thu: 2 PM - 8 PM"
+            },
+            "Dr. Anil Patel": {
+                specialty: "Digestive Disorders",
+                experience: "20 years",
+                rating: "4.7 (142 reviews)",
+                education: "BAMS, PhD (Ayurveda), Digestive Health Specialist",
+                bio: "With two decades of experience, Dr. Anil Patel is an expert in treating digestive disorders using Ayurvedic principles. He focuses on identifying root causes and providing sustainable solutions.",
+                specialties: ["Digestive Health", "IBS", "Acidity", "Food Allergies"],
+                languages: ["Hindi", "English", "Marathi"],
+                availability: "Mon-Sat: 8 AM - 4 PM"
+            },
+            "Dr. Sunita Kumar": {
+                specialty: "Mental Wellness",
+                experience: "10 years",
+                rating: "4.9 (87 reviews)",
+                education: "BAMS, MD (Ayurveda), Mental Health Specialist",
+                bio: "Dr. Sunita Kumar combines traditional Ayurvedic wisdom with modern psychology to address mental health issues. She specializes in anxiety, depression, stress management, and sleep disorders.",
+                specialties: ["Mental Wellness", "Anxiety", "Depression", "Sleep Disorders"],
+                languages: ["Hindi", "English", "Bengali"],
+                availability: "Tue-Thu-Sat: 11 AM - 7 PM"
+            }
+        };
+
+        // Tab functionality
+        document.querySelectorAll('.doctor-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                document.querySelectorAll('.doctor-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show selected tab content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Appointment booking functionality
+        document.querySelectorAll('.book-appointment').forEach(button => {
+            button.addEventListener('click', function() {
+                const doctorName = this.getAttribute('data-doctor');
+                document.getElementById('appointmentDoctor').value = doctorName;
+                
+                // Set minimum date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('appointmentDate').min = today;
+                document.getElementById('appointmentDate').value = today;
+                
+                // Generate time slots
+                generateTimeSlots();
+                
+                // Show modal
+                document.getElementById('appointmentModal').style.display = 'flex';
+            });
+        });
+
+        // Generate time slots for appointment booking
+        function generateTimeSlots() {
+            const timeSlotsContainer = document.getElementById('timeSlots');
+            timeSlotsContainer.innerHTML = '';
+            
+            const slots = [
+                '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', 
+                '11:00 AM', '11:30 AM', '2:00 PM', '2:30 PM', 
+                '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM'
+            ];
+            
+            // Randomly mark some slots as unavailable for demo
+            const unavailableSlots = [2, 5, 8]; // Example unavailable slots
+            
+            slots.forEach((slot, index) => {
+                const slotElement = document.createElement('div');
+                slotElement.className = `time-slot ${unavailableSlots.includes(index) ? 'unavailable' : ''}`;
+                slotElement.textContent = slot;
+                
+                if (!unavailableSlots.includes(index)) {
+                    slotElement.addEventListener('click', function() {
+                        // Remove selected class from all slots
+                        document.querySelectorAll('.time-slot').forEach(s => {
+                            s.classList.remove('selected');
+                        });
+                        
+                        // Add selected class to clicked slot
+                        this.classList.add('selected');
+                    });
+                }
+                
+                timeSlotsContainer.appendChild(slotElement);
+            });
+        }
+
+        // Close appointment modal
+        document.getElementById('cancelAppointment').addEventListener('click', function() {
+            document.getElementById('appointmentModal').style.display = 'none';
+        });
+
+        // Handle appointment form submission
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const doctor = document.getElementById('appointmentDoctor').value;
+            const date = document.getElementById('appointmentDate').value;
+            const selectedSlot = document.querySelector('.time-slot.selected');
+            
+            if (!selectedSlot) {
+                alert('Please select a time slot');
+                return;
+            }
+            
+            const time = selectedSlot.textContent;
+            const type = document.getElementById('consultationType').value;
+            const reason = document.getElementById('visitReason').value;
+            
+            // In a real application, this would send data to a server
+            alert(`Appointment booked with ${doctor} on ${date} at ${time} (${type}). Reason: ${reason}`);
+            
+            // Close modal
+            document.getElementById('appointmentModal').style.display = 'none';
+            
+            // Reset form
+            this.reset();
+        });
+
+        // View doctor profile functionality
+        document.querySelectorAll('.view-profile').forEach(button => {
+            button.addEventListener('click', function() {
+                const doctorName = this.getAttribute('data-doctor');
+                const doctor = doctors[doctorName];
+                
+                if (doctor) {
+                    const profileContent = `
+                        <div class="flex items-start mb-6">
+                            <div class="doctor-avatar mr-4">${doctorName.split(' ').map(n => n[0]).join('')}</div>
+                            <div>
+                                <h4 class="text-lg font-bold">${doctorName}</h4>
+                                <p class="text-gray-600">${doctor.specialty} • ${doctor.experience} experience</p>
+                                <div class="doctor-rating mt-1">
+                                    <span class="star">★</span>
+                                    <span class="star">★</span>
+                                    <span class="star">★</span>
+                                    <span class="star">★</span>
+                                    <span class="star">★</span>
+                                    <span class="ml-2">${doctor.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h5 class="font-semibold mb-2">About</h5>
+                            <p>${doctor.bio}</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold mb-2">Specialties</h5>
+                                <ul class="list-disc list-inside">
+                                    ${doctor.specialties.map(s => `<li>${s}</li>`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h5 class="font-semibold mb-2">Education</h5>
+                                <p>${doctor.education}</p>
+                                
+                                <h5 class="font-semibold mt-4 mb-2">Languages</h5>
+                                <p>${doctor.languages.join(', ')}</p>
+                                
+                                <h5 class="font-semibold mt-4 mb-2">Availability</h5>
+                                <p>${doctor.availability}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 flex justify-end">
+                            <button class="btn btn-primary book-from-profile" data-doctor="${doctorName}">Book Appointment</button>
+                        </div>
+                    `;
+                    
+                    document.getElementById('doctorProfileContent').innerHTML = profileContent;
+                    document.getElementById('doctorProfileModal').style.display = 'flex';
+                    
+                    // Add event listener to book button in profile
+                    document.querySelector('.book-from-profile').addEventListener('click', function() {
+                        document.getElementById('doctorProfileModal').style.display = 'none';
+                        document.getElementById('appointmentDoctor').value = doctorName;
+                        document.getElementById('appointmentModal').style.display = 'flex';
+                    });
+                }
+            });
+        });
+
+        // Close profile modal
+        document.getElementById('closeProfileModal').addEventListener('click', function() {
+            document.getElementById('doctorProfileModal').style.display = 'none';
+        });
+
+        // New appointment button
+        document.getElementById('new-appointment-btn').addEventListener('click', function() {
+            // Switch to Find a Doctor tab
+            document.querySelectorAll('.doctor-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector('[data-tab="find-doctor"]').classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById('find-doctor').classList.add('active');
+        });
+
+        // Chat functionality
+        document.querySelector('.chat-input button').addEventListener('click', function() {
+            const input = document.querySelector('.chat-input input');
+            const message = input.value.trim();
+            
+            if (message) {
+                // Add message to chat
+                const messagesContainer = document.querySelector('.chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message sent';
+                messageDiv.innerHTML = `
+                    <div>${message}</div>
+                    <div class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                `;
+                messagesContainer.appendChild(messageDiv);
+                
+                // Clear input
+                input.value = '';
+                
+                // Scroll to bottom
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                
+                // Simulate doctor response after a delay
+                setTimeout(() => {
+                    const responses = [
+                        "Thank you for the update. Continue with the prescribed regimen.",
+                        "I'll review this and get back to you during our next appointment.",
+                        "That's normal during the initial phase. It should improve in a few days.",
+                        "Please monitor this and let me know if it continues beyond 3 days."
+                    ];
+                    
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    
+                    const responseDiv = document.createElement('div');
+                    responseDiv.className = 'message received';
+                    responseDiv.innerHTML = `
+                        <div>${randomResponse}</div>
+                        <div class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                    `;
+                    messagesContainer.appendChild(responseDiv);
+                    
+                    // Scroll to bottom
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 1000);
+            }
+        });
+
+        // Allow sending message with Enter key
+        document.querySelector('.chat-input input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.querySelector('.chat-input button').click();
+            }
+        });
+
+        // Dashboard navigation
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('data-section');
+                
+                // Update active state
+                document.querySelectorAll('.sidebar-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show selected section
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.id === 'appointmentModal') {
+                document.getElementById('appointmentModal').style.display = 'none';
+            }
+            if (e.target.id === 'doctorProfileModal') {
+                document.getElementById('doctorProfileModal').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

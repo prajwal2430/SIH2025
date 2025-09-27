@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayurjivan - Notification System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #2E7D32;
+            --primary-light: #4CAF50;
+            --primary-dark: #1B5E20;
+            --secondary: #8BC34A;
+            --accent: #FF9800;
+            --warning: #FF5722;
+            --light: #F1F8E9;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .notification-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        .notification-item {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .notification-toast {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .status-pending { background-color: #FFF3E0; color: #FF9800; }
+        .status-sent { background-color: #E8F5E9; color: #2E7D32; }
+        .status-failed { background-color: #FFEBEE; color: #F44336; }
+        
+        .priority-high { border-left: 4px solid #F44336; }
+        .priority-medium { border-left: 4px solid #FF9800; }
+        .priority-low { border-left: 4px solid #8BC34A; }
+        
+        .channel-sms { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+        .channel-push { background: linear-gradient(135deg, #2196F3, #0D47A1); }
+        .channel-email { background: linear-gradient(135deg, #9C27B0, #6A1B9A); }
+        .channel-voice { background: linear-gradient(135deg, #FF9800, #EF6C00); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-green-100 p-2 rounded-lg">
+                        <i class="fas fa-leaf text-green-600 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Ayurjivan</h1>
+                        <p class="text-green-600">Notification Center</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button id="notificationBell" class="relative p-2 text-gray-600 hover:text-green-600 transition">
+                            <i class="fas fa-bell text-2xl"></i>
+                            <span id="notificationCount" class="notification-badge absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center hidden">0</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <span class="font-bold text-green-800">DR</span>
+                        </div>
+                        <div>
+                            <p class="font-medium">Dr. Rajesh Sharma</p>
+                            <p class="text-sm text-gray-500">Ayurvedic Physician</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column - Notification Controls -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Notification Stats -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Notification Stats</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                            <div>
+                                <p class="text-sm text-gray-600">Sent Today</p>
+                                <p class="text-2xl font-bold text-green-700" id="sentToday">0</p>
+                            </div>
+                            <i class="fas fa-paper-plane text-green-500 text-2xl"></i>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                            <div>
+                                <p class="text-sm text-gray-600">Scheduled</p>
+                                <p class="text-2xl font-bold text-blue-700" id="scheduledCount">0</p>
+                            </div>
+                            <i class="fas fa-clock text-blue-500 text-2xl"></i>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-orange-50 rounded-lg">
+                            <div>
+                                <p class="text-sm text-gray-600">Failed</p>
+                                <p class="text-2xl font-bold text-orange-700" id="failedCount">0</p>
+                            </div>
+                            <i class="fas fa-exclamation-triangle text-orange-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Send Notification -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Send Notification</h2>
+                    <form id="sendNotificationForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Recipient</label>
+                            <select id="recipientSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                <option value="">Select a patient</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Channel</label>
+                            <div class="flex space-x-2">
+                                <label class="flex-1">
+                                    <input type="radio" name="channel" value="sms" class="sr-only" checked>
+                                    <div class="channel-option p-3 text-center text-white rounded-lg cursor-pointer channel-sms">
+                                        <i class="fas fa-sms"></i>
+                                        <p class="text-sm">SMS</p>
+                                    </div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="channel" value="push" class="sr-only">
+                                    <div class="channel-option p-3 text-center text-white rounded-lg cursor-pointer channel-push">
+                                        <i class="fas fa-mobile-alt"></i>
+                                        <p class="text-sm">Push</p>
+                                    </div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="channel" value="email" class="sr-only">
+                                    <div class="channel-option p-3 text-center text-white rounded-lg cursor-pointer channel-email">
+                                        <i class="fas fa-envelope"></i>
+                                        <p class="text-sm">Email</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Message Type</label>
+                            <select id="messageType" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                <option value="appointment_reminder">Appointment Reminder</option>
+                                <option value="follow_up">Follow-up Reminder</option>
+                                <option value="therapy_update">Therapy Update</option>
+                                <option value="general">General Message</option>
+                                <option value="custom">Custom Message</option>
+                            </select>
+                        </div>
+                        <div id="customMessageContainer" class="hidden">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Custom Message</label>
+                            <textarea id="customMessage" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="Type your message here..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Schedule</label>
+                            <div class="flex space-x-2">
+                                <label class="flex-1">
+                                    <input type="radio" name="schedule" value="now" class="sr-only" checked>
+                                    <div class="schedule-option p-3 text-center border border-gray-300 rounded-lg cursor-pointer hover:border-green-500">
+                                        <p class="text-sm">Send Now</p>
+                                    </div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="schedule" value="later" class="sr-only">
+                                    <div class="schedule-option p-3 text-center border border-gray-300 rounded-lg cursor-pointer hover:border-green-500">
+                                        <p class="text-sm">Schedule</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="scheduleDateTimeContainer" class="hidden">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="date" id="scheduleDate" class="p-2 border border-gray-300 rounded-lg">
+                                <input type="time" id="scheduleTime" class="p-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                            Send Notification
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column - Notification History -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-md">
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-xl font-bold text-gray-800">Notification History</h2>
+                            <div class="flex space-x-1 bg-gray-100 rounded-lg p-1">
+                                <button class="tab-button px-4 py-2 rounded-md tab-active" data-tab="all">All</button>
+                                <button class="tab-button px-4 py-2 rounded-md" data-tab="sms">SMS</button>
+                                <button class="tab-button px-4 py-2 rounded-md" data-tab="push">Push</button>
+                                <button class="tab-button px-4 py-2 rounded-md" data-tab="email">Email</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex space-x-2">
+                                <input type="text" id="searchNotifications" placeholder="Search notifications..." class="p-2 border border-gray-300 rounded-lg w-64">
+                                <select id="filterStatus" class="p-2 border border-gray-300 rounded-lg">
+                                    <option value="all">All Status</option>
+                                    <option value="sent">Sent</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="failed">Failed</option>
+                                </select>
+                            </div>
+                            <button id="clearFilters" class="text-green-600 hover:text-green-800">Clear Filters</button>
+                        </div>
+                        <div id="notificationList" class="space-y-4">
+                            <!-- Notifications will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 space-y-2 z-50"></div>
+
+    <script>
+        // Notification System Class
+        class NotificationSystem {
+            constructor() {
+                this.notifications = [];
+                this.patients = [];
+                this.init();
+            }
+            
+            async init() {
+                await this.loadPatients();
+                await this.loadNotifications();
+                this.setupEventListeners();
+                this.renderNotifications();
+                this.updateStats();
+                this.startScheduler();
+            }
+            
+            // Load patient data
+            async loadPatients() {
+                // In a real app, this would be an API call
+                this.patients = [
+                    { id: 1, name: 'Priya Sharma', phone: '+91 98765 43210', email: 'priya@example.com', therapy: 'Panchakarma' },
+                    { id: 2, name: 'Amit Kumar', phone: '+91 98765 43211', email: 'amit@example.com', therapy: 'Abhyanga' },
+                    { id: 3, name: 'Meera Joshi', phone: '+91 98765 43212', email: 'meera@example.com', therapy: 'Shirodhara' },
+                    { id: 4, name: 'Rohit Singh', phone: '+91 98765 43213', email: 'rohit@example.com', therapy: 'Nasya' },
+                    { id: 5, name: 'Sanjay Patel', phone: '+91 98765 43214', email: 'sanjay@example.com', therapy: 'Basti' }
+                ];
+                
+                // Populate recipient dropdown
+                const select = document.getElementById('recipientSelect');
+                this.patients.forEach(patient => {
+                    const option = document.createElement('option');
+                    option.value = patient.id;
+                    option.textContent = `${patient.name} (${patient.therapy})`;
+                    select.appendChild(option);
+                });
+            }
+            
+            // Load notification data
+            async loadNotifications() {
+                // In a real app, this would be an API call
+                this.notifications = [
+                    {
+                        id: 1,
+                        patientId: 1,
+                        patientName: 'Priya Sharma',
+                        type: 'appointment_reminder',
+                        channel: 'sms',
+                        message: 'Reminder: Your Panchakarma therapy is scheduled for tomorrow at 10:00 AM.',
+                        status: 'sent',
+                        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+                        priority: 'high'
+                    },
+                    {
+                        id: 2,
+                        patientId: 2,
+                        patientName: 'Amit Kumar',
+                        type: 'follow_up',
+                        channel: 'push',
+                        message: 'Follow-up required: How are you feeling after your Abhyanga therapy?',
+                        status: 'pending',
+                        timestamp: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
+                        priority: 'medium'
+                    },
+                    {
+                        id: 3,
+                        patientId: 3,
+                        patientName: 'Meera Joshi',
+                        type: 'therapy_update',
+                        channel: 'email',
+                        message: 'Your Shirodhara therapy plan has been updated. Please check your dashboard.',
+                        status: 'failed',
+                        timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
+                        priority: 'low'
+                    },
+                    {
+                        id: 4,
+                        patientId: 4,
+                        patientName: 'Rohit Singh',
+                        type: 'general',
+                        channel: 'sms',
+                        message: 'Clinic will be closed on Monday for a public holiday.',
+                        status: 'sent',
+                        timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000), // 1 hour ago
+                        priority: 'low'
+                    }
+                ];
+            }
+            
+            // Setup event listeners
+            setupEventListeners() {
+                // Send notification form
+                document.getElementById('sendNotificationForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.sendNotification();
+                });
+                
+                // Message type change
+                document.getElementById('messageType').addEventListener('change', (e) => {
+                    this.handleMessageTypeChange(e.target.value);
+                });
+                
+                // Schedule option change
+                document.querySelectorAll('input[name="schedule"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        this.handleScheduleChange(e.target.value);
+                    });
+                });
+                
+                // Channel option selection
+                document.querySelectorAll('.channel-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        const radio = option.parentElement.querySelector('input');
+                        radio.checked = true;
+                        document.querySelectorAll('.channel-option').forEach(opt => {
+                            opt.style.opacity = '0.7';
+                        });
+                        option.style.opacity = '1';
+                    });
+                });
+                
+                // Tab switching
+                document.querySelectorAll('.tab-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        document.querySelectorAll('.tab-button').forEach(btn => {
+                            btn.classList.remove('tab-active');
+                        });
+                        e.target.classList.add('tab-active');
+                        this.filterNotifications(e.target.dataset.tab);
+                    });
+                });
+                
+                // Search and filter
+                document.getElementById('searchNotifications').addEventListener('input', (e) => {
+                    this.filterNotifications();
+                });
+                
+                document.getElementById('filterStatus').addEventListener('change', (e) => {
+                    this.filterNotifications();
+                });
+                
+                // Clear filters
+                document.getElementById('clearFilters').addEventListener('click', () => {
+                    document.getElementById('searchNotifications').value = '';
+                    document.getElementById('filterStatus').value = 'all';
+                    document.querySelectorAll('.tab-button').forEach(btn => {
+                        btn.classList.remove('tab-active');
+                    });
+                    document.querySelector('.tab-button[data-tab="all"]').classList.add('tab-active');
+                    this.renderNotifications();
+                });
+                
+                // Notification bell
+                document.getElementById('notificationBell').addEventListener('click', () => {
+                    this.showNotificationToast('You have 3 new notifications', 'info');
+                });
+            }
+            
+            // Handle message type change
+            handleMessageTypeChange(type) {
+                const customContainer = document.getElementById('customMessageContainer');
+                const customMessage = document.getElementById('customMessage');
+                
+                if (type === 'custom') {
+                    customContainer.classList.remove('hidden');
+                    customMessage.required = true;
+                } else {
+                    customContainer.classList.add('hidden');
+                    customMessage.required = false;
+                    
+                    // Set predefined message based on type
+                    const messages = {
+                        'appointment_reminder': 'Reminder: Your therapy appointment is scheduled for {datetime}.',
+                        'follow_up': 'Follow-up: How are you feeling after your recent therapy? Please reply with your feedback.',
+                        'therapy_update': 'Update: Your therapy plan has been modified. Please check your dashboard for details.',
+                        'general': 'Important: Please read the latest update from our clinic.'
+                    };
+                    
+                    customMessage.value = messages[type] || '';
+                }
+            }
+            
+            // Handle schedule change
+            handleScheduleChange(schedule) {
+                const container = document.getElementById('scheduleDateTimeContainer');
+                
+                if (schedule === 'later') {
+                    container.classList.remove('hidden');
+                } else {
+                    container.classList.add('hidden');
+                }
+            }
+            
+            // Send notification
+            async sendNotification() {
+                const formData = new FormData(document.getElementById('sendNotificationForm'));
+                const recipientId = parseInt(formData.get('recipient'));
+                const channel = formData.get('channel');
+                const messageType = formData.get('messageType');
+                const customMessage = formData.get('customMessage');
+                const schedule = formData.get('schedule');
+                const scheduleDate = formData.get('scheduleDate');
+                const scheduleTime = formData.get('scheduleTime');
+                
+                if (!recipientId) {
+                    this.showNotificationToast('Please select a recipient', 'error');
+                    return;
+                }
+                
+                const patient = this.patients.find(p => p.id === recipientId);
+                let message = customMessage;
+                
+                // Use template message if not custom
+                if (messageType !== 'custom' && !customMessage) {
+                    const messages = {
+                        'appointment_reminder': `Reminder: Your ${patient.therapy} therapy is scheduled for tomorrow at 10:00 AM.`,
+                        'follow_up': `Follow-up: How are you feeling after your ${patient.therapy} therapy? Please reply with your feedback.`,
+                        'therapy_update': `Update: Your ${patient.therapy} therapy plan has been modified. Please check your dashboard for details.`,
+                        'general': 'Important: Please read the latest update from our clinic.'
+                    };
+                    message = messages[messageType];
+                }
+                
+                // Determine timestamp
+                let timestamp;
+                if (schedule === 'now') {
+                    timestamp = new Date();
+                } else {
+                    if (!scheduleDate || !scheduleTime) {
+                        this.showNotificationToast('Please select date and time for scheduling', 'error');
+                        return;
+                    }
+                    timestamp = new Date(`${scheduleDate}T${scheduleTime}`);
+                }
+                
+                // Create notification object
+                const notification = {
+                    id: this.notifications.length + 1,
+                    patientId: recipientId,
+                    patientName: patient.name,
+                    type: messageType,
+                    channel: channel,
+                    message: message,
+                    status: schedule === 'now' ? 'sent' : 'pending',
+                    timestamp: timestamp,
+                    priority: 'medium'
+                };
+                
+                // Add to notifications array
+                this.notifications.unshift(notification);
+                
+                // Simulate API call
+                try {
+                    // In a real app, this would be an API call to your backend
+                    await this.simulateAPICall(notification);
+                    
+                    // Show success message
+                    this.showNotificationToast('Notification sent successfully!', 'success');
+                    
+                    // Reset form
+                    document.getElementById('sendNotificationForm').reset();
+                    document.getElementById('customMessageContainer').classList.add('hidden');
+                    document.getElementById('scheduleDateTimeContainer').classList.add('hidden');
+                    
+                    // Update UI
+                    this.renderNotifications();
+                    this.updateStats();
+                } catch (error) {
+                    this.showNotificationToast('Failed to send notification. Please try again.', 'error');
+                }
+            }
+            
+            // Simulate API call to notification services
+            async simulateAPICall(notification) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        // Simulate occasional failure
+                        if (Math.random() < 0.1) { // 10% failure rate
+                            notification.status = 'failed';
+                            reject(new Error('API call failed'));
+                        } else {
+                            // Simulate different services based on channel
+                            switch (notification.channel) {
+                                case 'sms':
+                                    console.log(`Sending SMS via Twilio to ${this.getPatientPhone(notification.patientId)}: ${notification.message}`);
+                                    break;
+                                case 'push':
+                                    console.log(`Sending push notification via Firebase: ${notification.message}`);
+                                    break;
+                                case 'email':
+                                    console.log(`Sending email to ${this.getPatientEmail(notification.patientId)}: ${notification.message}`);
+                                    break;
+                            }
+                            resolve({ success: true });
+                        }
+                    }, 1000);
+                });
+            }
+            
+            // Get patient phone number
+            getPatientPhone(patientId) {
+                const patient = this.patients.find(p => p.id === patientId);
+                return patient ? patient.phone : 'N/A';
+            }
+            
+            // Get patient email
+            getPatientEmail(patientId) {
+                const patient = this.patients.find(p => p.id === patientId);
+                return patient ? patient.email : 'N/A';
+            }
+            
+            // Render notifications to the UI
+            renderNotifications(filteredNotifications = null) {
+                const container = document.getElementById('notificationList');
+                const notifications = filteredNotifications || this.notifications;
+                
+                container.innerHTML = '';
+                
+                if (notifications.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8">
+                            <i class="fas fa-bell-slash text-4xl text-gray-300 mb-4"></i>
+                            <p class="text-gray-500">No notifications found</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                notifications.forEach(notification => {
+                    const notificationElement = this.createNotificationElement(notification);
+                    container.appendChild(notificationElement);
+                });
+            }
+            
+            // Create individual notification element
+            createNotificationElement(notification) {
+                const element = document.createElement('div');
+                element.className = `notification-item bg-white border rounded-lg p-4 priority-${notification.priority}`;
+                
+                // Format timestamp
+                const timeAgo = this.formatTimeAgo(notification.timestamp);
+                
+                // Channel icon
+                const channelIcons = {
+                    'sms': 'fas fa-sms',
+                    'push': 'fas fa-mobile-alt',
+                    'email': 'fas fa-envelope'
+                };
+                
+                // Status badge
+                const statusClasses = {
+                    'sent': 'status-sent',
+                    'pending': 'status-pending',
+                    'failed': 'status-failed'
+                };
+                
+                element.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center ${notification.channel === 'sms' ? 'bg-green-100' : notification.channel === 'push' ? 'bg-blue-100' : 'bg-purple-100'}">
+                                <i class="${channelIcons[notification.channel]} ${notification.channel === 'sms' ? 'text-green-600' : notification.channel === 'push' ? 'text-blue-600' : 'text-purple-600'}"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">${notification.patientName}</h3>
+                                <p class="text-sm text-gray-500">${this.formatNotificationType(notification.type)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-1 rounded-full text-xs ${statusClasses[notification.status]}">${notification.status.charAt(0).toUpperCase() + notification.status.slice(1)}</span>
+                            <span class="text-gray-400 text-sm">${timeAgo}</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-3">${notification.message}</p>
+                    <div class="flex justify-between items-center">
+                        <div class="flex space-x-2">
+                            <button class="text-green-600 hover:text-green-800 text-sm resend-btn" data-id="${notification.id}">
+                                <i class="fas fa-redo-alt mr-1"></i> Resend
+                            </button>
+                            <button class="text-blue-600 hover:text-blue-800 text-sm view-btn" data-id="${notification.id}">
+                                <i class="fas fa-eye mr-1"></i> Details
+                            </button>
+                            <button class="text-red-600 hover:text-red-800 text-sm delete-btn" data-id="${notification.id}">
+                                <i class="fas fa-trash mr-1"></i> Delete
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            ${notification.channel.toUpperCase()}
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listeners to buttons
+                element.querySelector('.resend-btn').addEventListener('click', () => {
+                    this.resendNotification(notification.id);
+                });
+                
+                element.querySelector('.view-btn').addEventListener('click', () => {
+                    this.viewNotificationDetails(notification);
+                });
+                
+                element.querySelector('.delete-btn').addEventListener('click', () => {
+                    this.deleteNotification(notification.id);
+                });
+                
+                return element;
+            }
+            
+            // Filter notifications based on tab and search
+            filterNotifications(tab = 'all') {
+                let filtered = this.notifications;
+                
+                // Filter by tab
+                if (tab !== 'all') {
+                    filtered = filtered.filter(n => n.channel === tab);
+                }
+                
+                // Filter by search term
+                const searchTerm = document.getElementById('searchNotifications').value.toLowerCase();
+                if (searchTerm) {
+                    filtered = filtered.filter(n => 
+                        n.patientName.toLowerCase().includes(searchTerm) || 
+                        n.message.toLowerCase().includes(searchTerm)
+                    );
+                }
+                
+                // Filter by status
+                const statusFilter = document.getElementById('filterStatus').value;
+                if (statusFilter !== 'all') {
+                    filtered = filtered.filter(n => n.status === statusFilter);
+                }
+                
+                this.renderNotifications(filtered);
+            }
+            
+            // Update statistics
+            updateStats() {
+                const sentToday = this.notifications.filter(n => 
+                    n.status === 'sent' && 
+                    this.isToday(n.timestamp)
+                ).length;
+                
+                const scheduled = this.notifications.filter(n => 
+                    n.status === 'pending'
+                ).length;
+                
+                const failed = this.notifications.filter(n => 
+                    n.status === 'failed'
+                ).length;
+                
+                document.getElementById('sentToday').textContent = sentToday;
+                document.getElementById('scheduledCount').textContent = scheduled;
+                document.getElementById('failedCount').textContent = failed;
+                
+                // Update notification badge
+                const notificationCount = this.notifications.filter(n => 
+                    n.status === 'pending' || 
+                    (n.status === 'sent' && this.isRecent(n.timestamp))
+                ).length;
+                
+                const badge = document.getElementById('notificationCount');
+                if (notificationCount > 0) {
+                    badge.textContent = notificationCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+            
+            // Check if a date is today
+            isToday(date) {
+                const today = new Date();
+                return date.getDate() === today.getDate() &&
+                       date.getMonth() === today.getMonth() &&
+                       date.getFullYear() === today.getFullYear();
+            }
+            
+            // Check if a date is recent (within 24 hours)
+            isRecent(date) {
+                const now = new Date();
+                const diff = now - date;
+                return diff < 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+            }
+            
+            // Format time ago
+            formatTimeAgo(date) {
+                const now = new Date();
+                const diff = now - date;
+                
+                if (diff < 60000) { // Less than 1 minute
+                    return 'Just now';
+                } else if (diff < 3600000) { // Less than 1 hour
+                    const minutes = Math.floor(diff / 60000);
+                    return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+                } else if (diff < 86400000) { // Less than 1 day
+                    const hours = Math.floor(diff / 3600000);
+                    return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                } else if (diff < 604800000) { // Less than 1 week
+                    const days = Math.floor(diff / 86400000);
+                    return `${days} day${days > 1 ? 's' : ''} ago`;
+                } else {
+                    return date.toLocaleDateString();
+                }
+            }
+            
+            // Format notification type for display
+            formatNotificationType(type) {
+                const types = {
+                    'appointment_reminder': 'Appointment Reminder',
+                    'follow_up': 'Follow-up',
+                    'therapy_update': 'Therapy Update',
+                    'general': 'General Message',
+                    'custom': 'Custom Message'
+                };
+                return types[type] || type;
+            }
+            
+            // Resend a notification
+            async resendNotification(id) {
+                const notification = this.notifications.find(n => n.id === id);
+                if (!notification) return;
+                
+                notification.status = 'pending';
+                notification.timestamp = new Date();
+                
+                try {
+                    await this.simulateAPICall(notification);
+                    notification.status = 'sent';
+                    this.showNotificationToast('Notification resent successfully!', 'success');
+                } catch (error) {
+                    notification.status = 'failed';
+                    this.showNotificationToast('Failed to resend notification', 'error');
+                }
+                
+                this.renderNotifications();
+                this.updateStats();
+            }
+            
+            // View notification details
+            viewNotificationDetails(notification) {
+                const patient = this.patients.find(p => p.id === notification.patientId);
+                
+                const details = `
+                    Patient: ${notification.patientName}
+                    Phone: ${patient ? patient.phone : 'N/A'}
+                    Email: ${patient ? patient.email : 'N/A'}
+                    Therapy: ${patient ? patient.therapy : 'N/A'}
+                    Channel: ${notification.channel.toUpperCase()}
+                    Type: ${this.formatNotificationType(notification.type)}
+                    Status: ${notification.status}
+                    Time: ${notification.timestamp.toLocaleString()}
+                    Message: ${notification.message}
+                `;
+                
+                alert(details);
+            }
+            
+            // Delete a notification
+            deleteNotification(id) {
+                if (confirm('Are you sure you want to delete this notification?')) {
+                    this.notifications = this.notifications.filter(n => n.id !== id);
+                    this.renderNotifications();
+                    this.updateStats();
+                    this.showNotificationToast('Notification deleted', 'success');
+                }
+            }
+            
+            // Show notification toast
+            showNotificationToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                
+                const bgColors = {
+                    'success': 'bg-green-500',
+                    'error': 'bg-red-500',
+                    'warning': 'bg-yellow-500',
+                    'info': 'bg-blue-500'
+                };
+                
+                toast.className = `notification-toast ${bgColors[type]} text-white p-4 rounded-lg shadow-lg max-w-sm`;
+                toast.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span>${message}</span>
+                        <button class="text-white hover:text-gray-200 ml-4">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(toast);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.remove();
+                    }
+                }, 5000);
+                
+                // Manual close
+                toast.querySelector('button').addEventListener('click', () => {
+                    toast.remove();
+                });
+            }
+            
+            // Start scheduler for pending notifications
+            startScheduler() {
+                setInterval(() => {
+                    const now = new Date();
+                    this.notifications.forEach(notification => {
+                        if (notification.status === 'pending' && notification.timestamp <= now) {
+                            // Send the notification
+                            this.simulateAPICall(notification)
+                                .then(() => {
+                                    notification.status = 'sent';
+                                    this.renderNotifications();
+                                    this.updateStats();
+                                })
+                                .catch(() => {
+                                    notification.status = 'failed';
+                                    this.renderNotifications();
+                                    this.updateStats();
+                                });
+                        }
+                    });
+                }, 60000); // Check every minute
+            }
+        }
+
+        // Initialize the notification system when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const notificationSystem = new NotificationSystem();
+            
+            // Initialize channel options
+            document.querySelectorAll('.channel-option').forEach(option => {
+                option.style.opacity = '0.7';
+            });
+            document.querySelector('.channel-option').style.opacity = '1';
+        });
+    </script>
+</body>
+</html>

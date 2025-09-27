@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AyurSutra - Prakruti Parikshan</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link rel="stylesheet" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900">
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+        /* Ayurvedic Color Palette */
+        :root {
+            --ayurveda-primary: #2E7D32; /* Deep green */
+            --ayurveda-secondary: #8BC34A; /* Light green */
+            --ayurveda-accent: #FF9800; /* Warm orange */
+            --ayurveda-neutral: #795548; /* Earthy brown */
+            --ayurveda-light: #F1F8E9; /* Very light green */
+            --ayurveda-dark: #1B5E20; /* Dark green */
+            --patient-primary: #1565C0; /* Patient blue */
+            --patient-light: #E3F2FD; /* Light blue */
+            --vata-color: #8BC34A; /* Green for Vata */
+            --pitta-color: #FF9800; /* Orange for Pitta */
+            --kapha-color: #3F51B5; /* Blue for Kapha */
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Animation classes */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-left {
+            animation: slideInLeft 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-right {
+            animation: slideInRight 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        .animate-rotate-slow {
+            animation: rotate 10s infinite linear;
+        }
+        
+        /* Ayurvedic Styling */
+        .ayurveda-bg {
+            background-color: var(--ayurveda-light);
+        }
+        
+        .patient-light-bg {
+            background-color: var(--patient-light);
+        }
+        
+        .ayurveda-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E0E0E0;
+            transition: all 0.3s ease;
+        }
+        
+        .ayurveda-card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .patient-primary {
+            color: var(--patient-primary);
+        }
+        
+        .patient-primary-bg {
+            background-color: var(--patient-primary);
+        }
+        
+        /* Prakruti Parikshan Specific Styles */
+        .prakruti-container {
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+        }
+        
+        .prakruti-header {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, #0D47A1 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .progress-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #E0E0E0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--patient-primary), #64B5F6);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .question-card {
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: var(--patient-primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-item:hover {
+            border-color: var(--patient-primary);
+            background-color: #F5F9FF;
+        }
+        
+        .option-item.selected {
+            border-color: var(--patient-primary);
+            background-color: #E3F2FD;
+        }
+        
+        .option-radio {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--patient-primary);
+        }
+        
+        .option-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        
+        .dosha-indicator {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .vata-indicator {
+            background-color: rgba(139, 195, 74, 0.2);
+            color: var(--vata-color);
+            border: 1px solid var(--vata-color);
+        }
+        
+        .pitta-indicator {
+            background-color: rgba(255, 152, 0, 0.2);
+            color: var(--pitta-color);
+            border: 1px solid var(--pitta-color);
+        }
+        
+        .kapha-indicator {
+            background-color: rgba(63, 81, 181, 0.2);
+            color: var(--kapha-color);
+            border: 1px solid var(--kapha-color);
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .prev-btn {
+            background-color: #E0E0E0;
+            color: #666;
+        }
+        
+        .prev-btn:hover:not(:disabled) {
+            background-color: #D6D6D6;
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, #0D47A1 100%);
+            color: white;
+        }
+        
+        .next-btn:hover:not(:disabled) {
+            box-shadow: 0 5px 15px rgba(21, 101, 192, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+            color: white;
+        }
+        
+        .submit-btn:hover:not(:disabled) {
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .dashboard-btn {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            color: white;
+        }
+        
+        .dashboard-btn:hover:not(:disabled) {
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .dosha-result {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .dosha-card {
+            flex: 1;
+            max-width: 200px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .dosha-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .vata-card {
+            background-color: rgba(139, 195, 74, 0.1);
+            border: 2px solid var(--vata-color);
+        }
+        
+        .pitta-card {
+            background-color: rgba(255, 152, 0, 0.1);
+            border: 2px solid var(--pitta-color);
+        }
+        
+        .kapha-card {
+            background-color: rgba(63, 81, 181, 0.1);
+            border: 2px solid var(--kapha-color);
+        }
+        
+        .dosha-percentage {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .vata-percentage {
+            color: var(--vata-color);
+        }
+        
+        .pitta-percentage {
+            color: var(--pitta-color);
+        }
+        
+        .kapha-percentage {
+            color: var(--kapha-color);
+        }
+        
+        .primary-dosha {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, #0D47A1 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 20px auto;
+            display: inline-block;
+        }
+        
+        .dosha-description {
+            text-align: left;
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dosha-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 24px;
+        }
+        
+        .vata-icon {
+            background-color: var(--vata-color);
+            color: white;
+        }
+        
+        .pitta-icon {
+            background-color: var(--pitta-color);
+            color: white;
+        }
+        
+        .kapha-icon {
+            background-color: var(--kapha-color);
+            color: white;
+        }
+        
+        .unanswered-notice {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        .dashboard-link-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+        }
+        
+        .dashboard-link {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: white;
+            color: #FF9800;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .dosha-result {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .dosha-card {
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body class="patient-light-bg" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <div class="prakruti-container">
+        <div class="container mx-auto max-w-4xl">
+            <!-- Header -->
+            <div class="prakruti-header animate-fade-in">
+                <div class="flex items-center justify-center mb-4">
+                    <div class="mr-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl font-bold">AyurSutra</h1>
+                </div>
+                <h2 class="text-2xl font-bold">Prakruti Parikshan</h2>
+                <p class="mt-2 opacity-90">Discover your Ayurvedic body type through this 7-question assessment</p>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container ayurveda-card animate-slide-in-left">
+                <div class="flex justify-between items-center">
+                    <span class="font-medium">Assessment Progress</span>
+                    <span id="progressText" class="font-semibold patient-primary">Question 1 of 7</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 14%"></div>
+                </div>
+            </div>
+            
+            <!-- Question Container -->
+            <div id="questionContainer" class="ayurveda-card question-card animate-slide-in-right">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+            
+            <!-- Unanswered Notice -->
+            <div id="unansweredNotice" class="unanswered-notice">
+                Please select an answer to continue
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <div class="navigation-buttons">
+                <button id="prevBtn" class="nav-btn prev-btn" style="display: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 19-7-7 7-7"></path>
+                        <path d="M19 12H5"></path>
+                    </svg>
+                    Previous
+                </button>
+                <button id="nextBtn" class="nav-btn next-btn" disabled>
+                    Next
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 5 7 7-7 7"></path>
+                        <path d="M5 12h14"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Prakruti Assessment Questions (7 questions)
+        const prakrutiQuestions = [
+            {
+                question: "What is your body frame like?",
+                options: [
+                    { text: "Thin, light, with prominent bones and joints", dosha: "vata" },
+                    { text: "Moderate, well-proportioned with good muscle tone", dosha: "pitta" },
+                    { text: "Large, broad, with tendency to gain weight easily", dosha: "kapha" }
+                ]
+            },
+            {
+                question: "How is your skin texture?",
+                options: [
+                    { text: "Dry, thin, cool, with tendency to crack", dosha: "vata" },
+                    { text: "Soft, warm, with tendency for moles and freckles", dosha: "pitta" },
+                    { text: "Thick, oily, cool, and smooth", dosha: "kapha" }
+                ]
+            },
+            {
+                question: "What describes your appetite?",
+                options: [
+                    { text: "Irregular, sometimes strong, sometimes weak", dosha: "vata" },
+                    { text: "Strong, intense, can't skip meals", dosha: "pitta" },
+                    { text: "Slow but steady, can easily skip meals", dosha: "kapha" }
+                ]
+            },
+            {
+                question: "How is your digestion?",
+                options: [
+                    { text: "Irregular, prone to gas and bloating", dosha: "vata" },
+                    { text: "Strong, quick, prone to acidity", dosha: "pitta" },
+                    { text: "Slow but steady, rarely have digestive issues", dosha: "kapha" }
+                ]
+            },
+            {
+                question: "What is your typical energy pattern?",
+                options: [
+                    { text: "Bursts of energy followed by fatigue", dosha: "vata" },
+                    { text: "Consistent, moderate energy throughout the day", dosha: "pitta" },
+                    { text: "Slow to start but steady, good endurance", dosha: "kapha" }
+                ]
+            },
+            {
+                question: "How is your sleep pattern?",
+                options: [
+                    { text: "Light, easily disturbed, tendency for insomnia", dosha: "vata" },
+                    { text: "Moderate, wake up easily if disturbed", dosha: "pitta" },
+                    { text: "Deep, heavy, long hours, hard to wake up", dosha: "kapha" }
+                ]
+            },
+            {
+                question: "How is your overall temperament?",
+                options: [
+                    { text: "Enthusiastic, imaginative, changeable", dosha: "vata" },
+                    { text: "Intense, focused, goal-oriented", dosha: "pitta" },
+                    { text: "Calm, steady, compassionate", dosha: "kapha" }
+                ]
+            }
+        ];
+
+        // Initialize variables
+        let currentQuestion = 0;
+        const userAnswers = new Array(prakrutiQuestions.length).fill(null);
+        const doshaScores = { vata: 0, pitta: 0, kapha: 0 };
+
+        // DOM Elements
+        const questionContainer = document.getElementById('questionContainer');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const unansweredNotice = document.getElementById('unansweredNotice');
+
+        // Display current question
+        function displayQuestion() {
+            const question = prakrutiQuestions[currentQuestion];
+            
+            // Update progress
+            const progress = ((currentQuestion + 1) / prakrutiQuestions.length) * 100;
+            progressText.textContent = `Question ${currentQuestion + 1} of ${prakrutiQuestions.length}`;
+            progressFill.style.width = `${progress}%`;
+            
+            // Show/hide navigation buttons
+            prevBtn.style.display = currentQuestion === 0 ? 'none' : 'flex';
+            nextBtn.textContent = currentQuestion === prakrutiQuestions.length - 1 ? 'View Results' : 'Next';
+            
+            // Enable/disable next button based on whether current question is answered
+            nextBtn.disabled = userAnswers[currentQuestion] === null;
+            
+            // Hide unanswered notice if question is answered
+            unansweredNotice.style.display = userAnswers[currentQuestion] === null ? 'block' : 'none';
+            
+            // Build question HTML
+            let questionHTML = `
+                <div class="question-text">
+                    <span class="question-number">${currentQuestion + 1}</span>
+                    ${question.question}
+                </div>
+                <div class="options-container">
+            `;
+            
+            question.options.forEach((option, index) => {
+                const isSelected = userAnswers[currentQuestion] === index;
+                questionHTML += `
+                    <div class="option-item ${isSelected ? 'selected' : ''}" data-index="${index}">
+                        <input type="radio" class="option-radio" name="question${currentQuestion}" 
+                               id="option${currentQuestion}-${index}" ${isSelected ? 'checked' : ''}>
+                        <label for="option${currentQuestion}-${index}" class="option-text">
+                            ${option.text}
+                            <span class="dosha-indicator ${option.dosha}-indicator">${option.dosha.toUpperCase()}</span>
+                        </label>
+                    </div>
+                `;
+            });
+            
+            questionHTML += `</div>`;
+            questionContainer.innerHTML = questionHTML;
+            
+            // Add event listeners to options
+            document.querySelectorAll('.option-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const selectedIndex = parseInt(this.getAttribute('data-index'));
+                    userAnswers[currentQuestion] = selectedIndex;
+                    
+                    // Update UI
+                    document.querySelectorAll('.option-item').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    this.querySelector('input[type="radio"]').checked = true;
+                    
+                    // Enable next button and hide notice
+                    nextBtn.disabled = false;
+                    unansweredNotice.style.display = 'none';
+                });
+            });
+        }
+
+        // Calculate dosha scores
+        function calculateDoshaScores() {
+            // Reset scores
+            doshaScores.vata = 0;
+            doshaScores.pitta = 0;
+            doshaScores.kapha = 0;
+            
+            // Calculate scores based on answers
+            userAnswers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== null) {
+                    const selectedOption = prakrutiQuestions[questionIndex].options[answerIndex];
+                    doshaScores[selectedOption.dosha]++;
+                }
+            });
+            
+            // Calculate percentages
+            const totalAnswers = userAnswers.filter(a => a !== null).length;
+            const vataPercent = Math.round((doshaScores.vata / totalAnswers) * 100);
+            const pittaPercent = Math.round((doshaScores.pitta / totalAnswers) * 100);
+            const kaphaPercent = Math.round((doshaScores.kapha / totalAnswers) * 100);
+            
+            // Determine primary dosha
+            let primaryDosha = 'vata';
+            if (doshaScores.pitta > doshaScores[primaryDosha]) primaryDosha = 'pitta';
+            if (doshaScores.kapha > doshaScores[primaryDosha]) primaryDosha = 'kapha';
+            
+            return {
+                vata: vataPercent,
+                pitta: pittaPercent,
+                kapha: kaphaPercent,
+                primary: primaryDosha
+            };
+        }
+
+        // Display results
+        function displayResults() {
+            const results = calculateDoshaScores();
+            
+            const resultHTML = `
+                <div class="result-container">
+                    <h2 class="text-2xl font-bold patient-primary mb-4">Your Prakruti Assessment Results</h2>
+                    <p class="text-lg mb-6">Based on your answers, here is your Ayurvedic constitution:</p>
+                    
+                    <div class="dosha-result">
+                        <div class="dosha-card vata-card">
+                            <div class="dosha-icon vata-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-bold text-lg">Vata</h3>
+                            <div class="dosha-percentage vata-percentage">${results.vata}%</div>
+                            <p class="text-sm">Air + Ether</p>
+                        </div>
+                        
+                        <div class="dosha-card pitta-card">
+                            <div class="dosha-icon pitta-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0V3a1 1 0 0 0-1-1Z"></path>
+                                    <path d="M12 21a1 1 0 0 0 1-1v-1a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Z"></path>
+                                    <path d="M4.22 4.22a1 1 0 0 0 0 1.42l.71.71a1 1 0 1 0 1.41-1.41l-.71-.71a1 1 0 0 0-1.41 0Z"></path>
+                                    <path d="M17.66 17.66a1 1 0 0 0 1.42 0l.71-.71a1 1 0 0 0-1.42-1.42l-.71.71a1 1 0 0 0 0 1.42Z"></path>
+                                    <path d="M2 12a1 1 0 0 0 1 1h1a1 1 0 0 0 0-2H3a1 1 0 0 0-1 1Z"></path>
+                                    <path d="M19 12a1 1 0 0 0 1-1v-1a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Z"></path>
+                                    <path d="M5.64 18.36a1 1 0 0 0 1.42 0l.71-.71a1 1 0 0 0-1.42-1.42l-.71.71a1 1 0 0 0 0 1.42Z"></path>
+                                    <path d="M18.36 5.64a1 1 0 0 0 0 1.42l.71.71a1 1 0 1 0 1.42-1.42l-.71-.71a1 1 0 0 0-1.42 0Z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-bold text-lg">Pitta</h3>
+                            <div class="dosha-percentage pitta-percentage">${results.pitta}%</div>
+                            <p class="text-sm">Fire + Water</p>
+                        </div>
+                        
+                        <div class="dosha-card kapha-card">
+                            <div class="dosha-icon kapha-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-bold text-lg">Kapha</h3>
+                            <div class="dosha-percentage kapha-percentage">${results.kapha}%</div>
+                            <p class="text-sm">Earth + Water</p>
+                        </div>
+                    </div>
+                    
+                    <div class="primary-dosha">
+                        Your Primary Dosha: ${results.primary.toUpperCase()}
+                    </div>
+                    
+                    <div class="dosha-description">
+                        <h3 class="font-bold text-lg mb-3">About Your ${results.primary.toUpperCase()} Constitution</h3>
+                        ${getDoshaDescription(results.primary)}
+                    </div>
+                    
+                    <div class="dashboard-link-container">
+                        <h3 class="text-xl font-bold mb-3">Continue Your Ayurvedic Journey</h3>
+                        <p class="mb-4">Explore personalized recommendations and track your wellness progress on your dashboard.</p>
+                        <a href="patient_dashboard.html" class="dashboard-link" target="_blank">
+                            Go to Dashboard
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline; margin-left: 8px;">
+                                <path d="m12 5 7 7-7 7"></path>
+                                <path d="M5 12h14"></path>
+                            </svg>
+                        </a>
+                    </div>
+                    
+                    <div class="navigation-buttons" style="margin-top: 30px;">
+                        <button id="restartBtn" class="nav-btn submit-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                                <path d="M3 3v5h5"></path>
+                            </svg>
+                            Retake Assessment
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            questionContainer.innerHTML = resultHTML;
+            document.querySelector('.navigation-buttons').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            unansweredNotice.style.display = 'none';
+            
+            // Add event listener to restart button
+            document.getElementById('restartBtn').addEventListener('click', function() {
+                location.reload();
+            });
+        }
+
+        // Get dosha description based on primary dosha
+        function getDoshaDescription(dosha) {
+            const descriptions = {
+                vata: `
+                    <p><strong>Vata</strong> is characterized by the elements of air and space. People with a Vata constitution are typically creative, energetic, and lively when in balance.</p>
+                    <p class="mt-2"><strong>Characteristics:</strong> Light, quick, cold, dry, irregular, mobile</p>
+                    <p class="mt-2"><strong>When balanced:</strong> Creative, enthusiastic, flexible, joyful</p>
+                    <p class="mt-2"><strong>When imbalanced:</strong> Anxious, restless, constipated, dry skin, insomnia</p>
+                    <p class="mt-2"><strong>Recommendations:</strong> Follow a regular routine, eat warm cooked foods, practice grounding activities like yoga and meditation.</p>
+                `,
+                pitta: `
+                    <p><strong>Pitta</strong> is characterized by the elements of fire and water. People with a Pitta constitution are typically focused, determined, and passionate when in balance.</p>
+                    <p class="mt-2"><strong>Characteristics:</strong> Hot, sharp, light, oily, liquid, spreading</p>
+                    <p class="mt-2"><strong>When balanced:</strong> Intelligent, focused, courageous, good leaders</p>
+                    <p class="mt-2"><strong>When imbalanced:</strong> Irritable, critical, prone to inflammation, acid reflux</p>
+                    <p class="mt-2"><strong>Recommendations:</strong> Avoid excessive heat and spicy foods, practice cooling activities, maintain a work-life balance.</p>
+                `,
+                kapha: `
+                    <p><strong>Kapha</strong> is characterized by the elements of earth and water. People with a Kapha constitution are typically calm, stable, and nurturing when in balance.</p>
+                    <p class="mt-2"><strong>Characteristics:</strong> Heavy, slow, cool, oily, smooth, dense</p>
+                    <p class="mt-2"><strong>When balanced:</strong> Calm, patient, loving, supportive, strong immunity</p>
+                    <p class="mt-2"><strong>When imbalanced:</strong> Lethargic, possessive, congested, weight gain</p>
+                    <p class="mt-2"><strong>Recommendations:</strong> Engage in regular exercise, eat light warm foods, avoid excessive napping and heavy foods.</p>
+                `
+            };
+            
+            return descriptions[dosha] || descriptions.vata;
+        }
+
+        // Navigation event listeners
+        nextBtn.addEventListener('click', function() {
+            if (currentQuestion < prakrutiQuestions.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+            } else {
+                displayResults();
+            }
+        });
+
+        prevBtn.addEventListener('click', function() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+        });
+
+        // Initialize the assessment
+        displayQuestion();
+    </script>
+</body>
+</html>

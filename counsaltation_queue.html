@@ -1,0 +1,354 @@
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Ayurjivan- Consultation Queue</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+      
+      .status-waiting { background-color: #fff3cd; color: #856404; }
+      .status-consulting { background-color: #d1ecf1; color: #0c5460; }
+      .status-completed { background-color: #d4edda; color: #155724; }
+      
+      .modal-overlay {
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+      }
+      
+      @media (max-width: 768px) {
+        .mobile-table-container {
+          overflow-x: auto;
+        }
+        
+        .mobile-table {
+          min-width: 600px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="relative flex h-auto min-h-screen w-full flex-col bg-[#fafbf8] group/design-root overflow-x-hidden" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+      <!-- Add Patient Modal -->
+      <div id="addPatientModal" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full fade-in">
+          <div class="p-6 border-b border-gray-200">
+            <h3 class="text-xl font-bold text-gray-800">Add New Patient</h3>
+          </div>
+          <div class="p-6">
+            <form id="addPatientForm">
+              <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Patient Name</label>
+                <input type="text" id="patientName" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#739550]" required>
+              </div>
+              <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select id="patientStatus" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#739550]">
+                  <option value="waiting">Waiting</option>
+                  <option value="consulting">In Consultation</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+              <div class="flex justify-end space-x-3">
+                <button type="button" id="cancelAddPatient" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#739550] text-white rounded-lg hover:bg-[#5a7740]">Add Patient</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Status Modal -->
+      <div id="editStatusModal" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full fade-in">
+          <div class="p-6 border-b border-gray-200">
+            <h3 class="text-xl font-bold text-gray-800">Change Patient Status</h3>
+          </div>
+          <div class="p-6">
+            <form id="editStatusForm">
+              <input type="hidden" id="editPatientId">
+              <div class="mb-1">
+                <p class="text-sm text-gray-600">Patient: <span id="editPatientName" class="font-medium"></span></p>
+              </div>
+              <div class="mb-6 mt-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select id="editStatus" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#739550]">
+                  <option value="waiting">Waiting</option>
+                  <option value="consulting">In Consultation</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+              <div class="flex justify-end space-x-3">
+                <button type="button" id="cancelEditStatus" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#739550] text-white rounded-lg hover:bg-[#5a7740]">Update Status</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-container flex h-full grow flex-col">
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#edf3e8] px-4 md:px-10 py-3">
+          <div class="flex items-center gap-4 text-[#141b0e]">
+            <div class="size-4">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g clip-path="url(#clip0_6_330)">
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z"
+                    fill="currentColor"
+                  ></path>
+                </g>
+                <defs>
+                  <clipPath id="clip0_6_330"><rect width="48" height="48" fill="white"></rect></clipPath>
+                </defs>
+              </svg>
+            </div>
+            <h2 class="text-[#141b0e] text-lg font-bold leading-tight tracking-[-0.015em]">Ayurjivan</h2>
+          </div>
+          <div class="flex flex-1 justify-end gap-8">
+            <div class="hidden md:flex items-center gap-9">
+              <a class="text-[#141b0e] text-sm font-medium leading-normal" href="index.html">Dashboard</a>
+              <a class="text-[#141b0e] text-sm font-medium leading-normal" href="#">Consultations</a>
+              <a class="text-[#141b0e] text-sm font-medium leading-normal" href="#">Appointments</a>
+              <a class="text-[#141b0e] text-sm font-medium leading-normal" href="#">Reports</a>
+              <a class="text-[#141b0e] text-sm font-medium leading-normal" href="#">Settings</a>
+            </div>
+            <div
+              class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10"
+              style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuD-3nB4WdwQUnGohyuYTvhwn94JBtsH0RObuQtqnUrjP3BQSp2Q3QM3TphC7AV6NxYNcNnPMJemN_WEZJGLJ7wpDuCSCanDQnbeJ7dAIrErqHOAkoQGW_0xaD5vPcP4IEuQ3sG_0g_raBl7c8A_HlZtsLXfTNdmMLQ6hzIGfPJzxK7JJaMYFAnihsH-raKYLtDNJHwcquYtgee4vpMn4KQWBycPs-_co0FKh4hEQ_6dQ83h4IT_85mZf-UY1HkDMenHyH9kvg1aKlZY");'
+            ></div>
+          </div>
+        </header>
+        <div class="px-4 md:px-40 flex flex-1 justify-center py-5">
+          <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+            <div class="flex flex-wrap justify-between gap-3 p-4">
+              <p class="text-[#141b0e] tracking-light text-2xl md:text-[32px] font-bold leading-tight min-w-72">Consultation Queue</p>
+              <button id="addPatientBtn" class="flex items-center gap-2 px-4 py-2 bg-[#739550] text-white rounded-lg hover:bg-[#5a7740] transition-colors">
+                <i class="fas fa-plus"></i>
+                <span>Add Patient</span>
+              </button>
+            </div>
+            <div class="px-4 py-3 @container">
+              <div class="mobile-table-container">
+                <div class="flex overflow-hidden rounded-lg border border-[#dbe6d1] bg-[#fafbf8] mobile-table">
+                  <table class="flex-1 w-full">
+                    <thead>
+                      <tr class="bg-[#fafbf8]">
+                        <th class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-120 px-4 py-3 text-left text-[#141b0e] w-[100px] md:w-[400px] text-sm font-medium leading-normal">
+                          Token No.
+                        </th>
+                        <th class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-240 px-4 py-3 text-left text-[#141b0e] w-[200px] md:w-[400px] text-sm font-medium leading-normal">
+                          Patient Name
+                        </th>
+                        <th class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-360 px-4 py-3 text-left text-[#141b0e] w-40 md:w-60 text-sm font-medium leading-normal">Status</th>
+                        <th class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-480 px-4 py-3 text-left text-[#141b0e] w-40 md:w-60 text-sm font-medium leading-normal">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody id="patientQueue">
+                      <!-- Patient rows will be dynamically added here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <style>
+                @container(max-width:120px){.table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-120{display: none;}}
+                @container(max-width:240px){.table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-240{display: none;}}
+                @container(max-width:360px){.table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-360{display: none;}}
+                @container(max-width:480px){.table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-480{display: none;}}
+              </style>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Sample initial data
+      let patients = [
+        { id: 1, name: "Anika Sharma", status: "waiting" },
+        { id: 2, name: "Rohan Verma", status: "consulting" },
+        { id: 3, name: "Priya Kapoor", status: "completed" },
+        { id: 4, name: "Arjun Singh", status: "waiting" },
+        { id: 5, name: "Divya Patel", status: "waiting" }
+      ];
+
+      // DOM Elements
+      const patientQueue = document.getElementById('patientQueue');
+      const addPatientModal = document.getElementById('addPatientModal');
+      const editStatusModal = document.getElementById('editStatusModal');
+      const addPatientBtn = document.getElementById('addPatientBtn');
+      const cancelAddPatient = document.getElementById('cancelAddPatient');
+      const cancelEditStatus = document.getElementById('cancelEditStatus');
+      const addPatientForm = document.getElementById('addPatientForm');
+      const editStatusForm = document.getElementById('editStatusForm');
+
+      // Function to render patient queue
+      function renderQueue() {
+        patientQueue.innerHTML = '';
+        
+        patients.forEach(patient => {
+          const statusClass = `status-${patient.status}`;
+          const statusText = getStatusText(patient.status);
+          
+          const row = document.createElement('tr');
+          row.className = 'border-t border-t-[#dbe6d1] fade-in';
+          row.innerHTML = `
+            <td class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-120 h-[72px] px-4 py-2 w-[100px] md:w-[400px] text-[#141b0e] text-sm font-normal leading-normal">${patient.id}</td>
+            <td class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-240 h-[72px] px-4 py-2 w-[200px] md:w-[400px] text-[#141b0e] text-sm font-normal leading-normal">
+              ${patient.name}
+            </td>
+            <td class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-360 h-[72px] px-4 py-2 w-40 md:w-60 text-sm font-normal leading-normal">
+              <button data-id="${patient.id}" class="status-btn flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-8 px-4 ${statusClass} text-sm font-medium leading-normal w-full">
+                <span class="truncate">${statusText}</span>
+              </button>
+            </td>
+            <td class="table-6254fb2e-d5a0-411e-a86e-f94cb9c01049-column-480 h-[72px] px-4 py-2 w-40 md:w-60 text-sm font-bold leading-normal tracking-[0.015em]">
+              <div class="flex space-x-2">
+                <button data-id="${patient.id}" class="edit-btn text-[#739550] hover:text-[#5a7740]">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button data-id="${patient.id}" class="delete-btn text-red-500 hover:text-red-700">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          
+          patientQueue.appendChild(row);
+        });
+        
+        // Add event listeners to buttons
+        document.querySelectorAll('.status-btn').forEach(btn => {
+          btn.addEventListener('click', handleStatusClick);
+        });
+        
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+          btn.addEventListener('click', handleEditClick);
+        });
+        
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', handleDeleteClick);
+        });
+      }
+
+      // Helper function to get status text
+      function getStatusText(status) {
+        switch(status) {
+          case 'waiting': return 'Waiting';
+          case 'consulting': return 'In Consultation';
+          case 'completed': return 'Completed';
+          default: return 'Unknown';
+        }
+      }
+
+      // Event Handlers
+      function handleStatusClick(e) {
+        const patientId = parseInt(e.currentTarget.getAttribute('data-id'));
+        const patient = patients.find(p => p.id === patientId);
+        
+        if (patient) {
+          document.getElementById('editPatientId').value = patientId;
+          document.getElementById('editPatientName').textContent = patient.name;
+          document.getElementById('editStatus').value = patient.status;
+          editStatusModal.classList.remove('hidden');
+        }
+      }
+
+      function handleEditClick(e) {
+        const patientId = parseInt(e.currentTarget.getAttribute('data-id'));
+        const patient = patients.find(p => p.id === patientId);
+        
+        if (patient) {
+          document.getElementById('editPatientId').value = patientId;
+          document.getElementById('editPatientName').textContent = patient.name;
+          document.getElementById('editStatus').value = patient.status;
+          editStatusModal.classList.remove('hidden');
+        }
+      }
+
+      function handleDeleteClick(e) {
+        const patientId = parseInt(e.currentTarget.getAttribute('data-id'));
+        if (confirm('Are you sure you want to delete this patient from the queue?')) {
+          patients = patients.filter(p => p.id !== patientId);
+          renderQueue();
+        }
+      }
+
+      // Modal Event Handlers
+      addPatientBtn.addEventListener('click', () => {
+        addPatientModal.classList.remove('hidden');
+        document.getElementById('patientName').focus();
+      });
+
+      cancelAddPatient.addEventListener('click', () => {
+        addPatientModal.classList.add('hidden');
+        addPatientForm.reset();
+      });
+
+      cancelEditStatus.addEventListener('click', () => {
+        editStatusModal.classList.add('hidden');
+      });
+
+      // Form Submissions
+      addPatientForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('patientName').value.trim();
+        const status = document.getElementById('patientStatus').value;
+        
+        if (name) {
+          const newId = patients.length > 0 ? Math.max(...patients.map(p => p.id)) + 1 : 1;
+          patients.push({ id: newId, name, status });
+          renderQueue();
+          addPatientModal.classList.add('hidden');
+          addPatientForm.reset();
+        }
+      });
+
+      editStatusForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const patientId = parseInt(document.getElementById('editPatientId').value);
+        const status = document.getElementById('editStatus').value;
+        
+        const patientIndex = patients.findIndex(p => p.id === patientId);
+        if (patientIndex !== -1) {
+          patients[patientIndex].status = status;
+          renderQueue();
+          editStatusModal.classList.add('hidden');
+        }
+      });
+
+      // Close modals when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target === addPatientModal) {
+          addPatientModal.classList.add('hidden');
+          addPatientForm.reset();
+        }
+        if (e.target === editStatusModal) {
+          editStatusModal.classList.add('hidden');
+        }
+      });
+
+      // Initialize the queue
+      renderQueue();
+    </script>
+  </body>
+</html>

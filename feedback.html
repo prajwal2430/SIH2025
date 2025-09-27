@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayurjivan - Feedback</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link rel="stylesheet" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900">
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Patient Theme Color Palette */
+        :root {
+            --patient-primary: #1565C0; /* Patient blue */
+            --patient-secondary: #64B5F6; /* Light blue */
+            --patient-accent: #FF9800; /* Warm orange */
+            --patient-neutral: #546E7A; /* Blue gray */
+            --patient-light: #E3F2FD; /* Very light blue */
+            --patient-dark: #0D47A1; /* Dark blue */
+            --vata-color: #8BC34A; /* Green for Vata */
+            --pitta-color: #FF9800; /* Orange for Pitta */
+            --kapha-color: #3F51B5; /* Blue for Kapha */
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Animation classes */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-left {
+            animation: slideInLeft 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-slide-in-right {
+            animation: slideInRight 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        .animate-rotate-slow {
+            animation: rotate 10s infinite linear;
+        }
+        
+        /* Patient Theme Styling */
+        .patient-bg {
+            background-color: var(--patient-light);
+        }
+        
+        .patient-sidebar {
+            background-color: white;
+            border-right: 1px solid #E0E0E0;
+        }
+        
+        .patient-primary {
+            color: var(--patient-primary);
+        }
+        
+        .patient-primary-bg {
+            background-color: var(--patient-primary);
+        }
+        
+        .patient-secondary {
+            color: var(--patient-secondary);
+        }
+        
+        .patient-secondary-bg {
+            background-color: var(--patient-secondary);
+        }
+        
+        .patient-accent {
+            color: var(--patient-accent);
+        }
+        
+        .patient-accent-bg {
+            background-color: var(--patient-accent);
+        }
+        
+        .patient-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #E0E0E0;
+            transition: all 0.3s ease;
+        }
+        
+        .patient-card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(21, 101, 192, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .sidebar-item:hover::before {
+            left: 100%;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #E3F2FD;
+        }
+        
+        .sidebar-item.active {
+            background-color: #E3F2FD;
+            border-left: 4px solid var(--patient-primary);
+        }
+        
+        .dosha-vata { color: var(--vata-color); }
+        .dosha-pitta { color: var(--pitta-color); }
+        .dosha-kapha { color: var(--kapha-color); }
+        
+        /* Stagger animations */
+        .animation-delay-100 {
+            animation-delay: 0.1s;
+        }
+        
+        .animation-delay-200 {
+            animation-delay: 0.2s;
+        }
+        
+        .animation-delay-300 {
+            animation-delay: 0.3s;
+        }
+        
+        .animation-delay-400 {
+            animation-delay: 0.4s;
+        }
+        
+        .animation-delay-500 {
+            animation-delay: 0.5s;
+        }
+        
+        /* Patient decorative elements */
+        .patient-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%231565C0' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        
+        .patient-header {
+            background: linear-gradient(135deg, var(--patient-primary) 0%, var(--patient-dark) 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Analysis Section Styles */
+        .analysis-tabs {
+            display: flex;
+            border-bottom: 1px solid #E0E0E0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .analysis-tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .analysis-tab.active {
+            border-bottom-color: var(--patient-primary);
+            color: var(--patient-primary);
+        }
+        
+        .analysis-tab:hover:not(.active) {
+            background-color: #F5F9FF;
+        }
+        
+        .analysis-card {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .health-score {
+            font-size: 48px;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .score-excellent {
+            color: #4CAF50;
+        }
+        
+        .score-good {
+            color: #8BC34A;
+        }
+        
+        .score-fair {
+            color: #FFC107;
+        }
+        
+        .score-poor {
+            color: #F44336;
+        }
+        
+        .metric-card {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .metric-info {
+            flex: 1;
+        }
+        
+        .metric-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .metric-trend {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .trend-up {
+            color: #4CAF50;
+        }
+        
+        .trend-down {
+            color: #F44336;
+        }
+        
+        .trend-neutral {
+            color: #9E9E9E;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .dosha-balance {
+            display: flex;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .balance-vata {
+            background-color: var(--vata-color);
+        }
+        
+        .balance-pitta {
+            background-color: var(--pitta-color);
+        }
+        
+        .balance-kapha {
+            background-color: var(--kapha-color);
+        }
+        
+        .insight-card {
+            padding: 20px;
+            border-left: 4px solid;
+            margin-bottom: 15px;
+        }
+        
+        .insight-positive {
+            border-left-color: #4CAF50;
+            background-color: #E8F5E9;
+        }
+        
+        .insight-warning {
+            border-left-color: #FFC107;
+            background-color: #FFFDE7;
+        }
+        
+        .insight-alert {
+            border-left-color: #F44336;
+            background-color: #FFEBEE;
+        }
+        
+        .symptom-tracker {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .symptom-item {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .symptom-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .symptom-severe {
+            background-color: #FFEBEE;
+            border: 1px solid #F44336;
+        }
+        
+        .symptom-moderate {
+            background-color: #FFFDE7;
+            border: 1px solid #FFC107;
+        }
+        
+        .symptom-mild {
+            background-color: #E8F5E9;
+            border: 1px solid #4CAF50;
+        }
+        
+        .symptom-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .symptom-intensity {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #E0E0E0;
+        }
+        
+        .comparison-table th {
+            background-color: #F5F9FF;
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:hover {
+            background-color: #F5F9FF;
+        }
+        
+        .improvement-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-improved {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+        }
+        
+        .badge-declined {
+            background-color: #FFEBEE;
+            color: #C62828;
+        }
+        
+        .badge-stable {
+            background-color: #E3F2FD;
+            color: #1565C0;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--patient-primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--patient-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--patient-primary);
+            color: var(--patient-primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: #E3F2FD;
+        }
+        
+        .time-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background-color: var(--patient-primary);
+            color: white;
+            border-color: var(--patient-primary);
+        }
+        
+        .filter-btn:hover:not(.active) {
+            background-color: #F5F9FF;
+        }
+        
+        /* Section Visibility */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Feedback Section Styles */
+        .feedback-tabs {
+            display: flex;
+            border-bottom: 1px solid #E0E0E0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .feedback-tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .feedback-tab.active {
+            border-bottom-color: var(--patient-primary);
+            color: var(--patient-primary);
+        }
+        
+        .feedback-tab:hover:not(.active) {
+            background-color: #F5F9FF;
+        }
+        
+        .feedback-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--patient-primary);
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .star-rating {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .star {
+            font-size: 24px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .star:hover, .star.active {
+            color: #FFC107;
+        }
+        
+        .feedback-card {
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+        
+        .feedback-positive {
+            border-left-color: #4CAF50;
+            background-color: #E8F5E9;
+        }
+        
+        .feedback-neutral {
+            border-left-color: #FFC107;
+            background-color: #FFFDE7;
+        }
+        
+        .feedback-negative {
+            border-left-color: #F44336;
+            background-color: #FFEBEE;
+        }
+        
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .feedback-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .feedback-date {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .feedback-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .feedback-category {
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #E3F2FD;
+            color: var(--patient-primary);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .feedback-message {
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .feedback-response {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #F5F9FF;
+            border-radius: 6px;
+            border-left: 3px solid var(--patient-primary);
+        }
+        
+        .response-header {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--patient-primary);
+        }
+        
+        .no-feedback {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .no-feedback-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        .feedback-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .analysis-tabs, .feedback-tabs {
+                flex-direction: column;
+            }
+            
+            .analysis-tab, .feedback-tab {
+                text-align: center;
+            }
+            
+            .symptom-tracker {
+                grid-template-columns: 1fr;
+            }
+            
+            .health-score {
+                font-size: 36px;
+            }
+            
+            .feedback-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .feedback-date {
+                margin-top: 5px;
+            }
+            
+            .feedback-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="patient-bg" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col">
+            <div class="gap-1 px-6 flex flex-1 justify-center py-5">
+                <!-- Sidebar -->
+                <div class="layout-content-container flex flex-col w-80 patient-sidebar">
+                    <div class="flex h-full min-h-[700px] flex-col justify-between p-4 patient-pattern">
+                        <div class="flex flex-col gap-4">
+                            <div class="flex items-center gap-3 p-3 rounded-lg patient-primary-bg">
+                                <div class="text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                                <h1 class="text-white text-lg font-bold leading-normal">Ayurjivan</h1>
+                            </div>
+                            <div class="flex flex-col gap-2 mt-4">
+                                <a href="patient_dashboard.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-100" data-section="dashboard">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M224,115.55V208a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V168a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v40a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V115.55a16,16,0,0,1,5.17-11.78l80-75.48.11-.11a16,16,0,0,1,21.53,0,1.14,1.14,0,0,0,.11.11l80,75.48A16,16,0,0,1,224,115.55Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Dashboard</p>
+                                </a>
+                                <a href="prakruti-parikshan.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-200" data-section="prakruti">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Prakruti</p> 
+                                </a>
+                                <a href="doctorconsulting.html" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-300" data-section="doctor">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M232,104v48a16,16,0,0,1-16,16H168v40a16,16,0,0,1-16,16H104a16,16,0,0,1-16-16V168H40a16,16,0,0,1-16-16V104A16,16,0,0,1,40,88H88V48a16,16,0,0,1,16-16h48a16,16,0,0,1,16,16V88h48A16,16,0,0,1,232,104Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Doctor Consulting</p>
+                                </a>
+                                <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-400" data-section="therapy">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M240,126.31,136.65,22.34A16,16,0,0,0,124.69,16h-.23a16,16,0,0,0-11.89,5.28L41.6,88.82A16,16,0,0,0,37.8,100l-1.79,7.15a16,16,0,0,0,4.75,15.53l98,98a16,16,0,0,0,11.32,4.69h.12a16,16,0,0,0,11.32-4.69l82.06-82.06A16,16,0,0,0,240,126.31Zm-16,5.25-82.06,82.06L50.34,109.06,124.69,34.34,218.34,128Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Therapy</p>
+                                </a>
+                                <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-500" data-section="analysis">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0v94.37L90.73,98a8,8,0,0,1,10.07-.38l58.81,44.11L218.73,90a8,8,0,1,1,10.54,12l-64,56a8,8,0,0,1-10.07.38L96.39,114.29,40,163.63V200H224A8,8,0,0,1,232,208Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Analysis</p>
+                                </a>
+                                <a href="#" class="sidebar-item active flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-100" data-section="feedback">
+                                    <div class="patient-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                            <path d="M216,40H40A16,16,0,0,0,24,56V184a16,16,0,0,0,16,16H99.47l14.81,24.23a16,16,0,0,0,27.41.06L156.53,200H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,144H156.53a16.07,16.07,0,0,0-13.69,7.71L128,216.9,113.16,191.71A16.07,16.07,0,0,0,99.47,184H40V56H216V184ZM80,112a12,12,0,1,1,12,12A12,12,0,0,1,80,112Zm48,0a12,12,0,1,1,12,12A12,12,0,0,1,128,112Zm48,0a12,12,0,1,1,12,12A12,12,0,0,1,176,112Z"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-gray-800 text-sm font-medium leading-normal">Feedback</p>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-3 animate-slide-in-left animation-delay-500" data-section="settings">
+                                <div class="patient-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                                        <path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5.48,1.74,73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48-1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14,8,8,0,0,0,5.1-2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-gray-800 text-sm font-medium leading-normal">Settings</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+                    <!-- Feedback Section -->
+                    <div id="feedback" class="section active">
+                        <div class="patient-header animate-fade-in">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h1 class="text-2xl font-bold">Feedback & Reviews</h1>
+                                    <p class="text-blue-100 mt-1">Share your experience and help us improve</p>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="bg-blue-800 p-2 rounded-full">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Priya Sharma</p>
+                                        <p class="text-blue-100 text-sm">Member since Jan 2023</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Feedback Tabs -->
+                        <div class="feedback-tabs">
+                            <div class="feedback-tab active" data-tab="new">Submit Feedback</div>
+                            <div class="feedback-tab" data-tab="history">My Feedback History</div>
+                            <div class="feedback-tab" data-tab="responses">Provider Responses</div>
+                        </div>
+                        
+                        <!-- Submit Feedback Tab -->
+                        <div id="new" class="tab-content active">
+                            <div class="patient-card analysis-card animate-fade-in">
+                                <h2 class="text-xl font-bold mb-4">Share Your Experience</h2>
+                                <p class="mb-6">Your feedback helps us improve our services and provide better care. Please share your thoughts about your experience with Ayurjivan.</p>
+                                
+                                <form class="feedback-form" id="feedbackForm">
+                                    <div class="form-group">
+                                        <label class="form-label" for="feedbackCategory">Category</label>
+                                        <select class="form-select" id="feedbackCategory" required>
+                                            <option value="">Select a category</option>
+                                            <option value="consultation">Doctor Consultation</option>
+                                            <option value="therapy">Therapy Sessions</option>
+                                            <option value="platform">Platform Experience</option>
+                                            <option value="results">Health Results</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label" for="feedbackTitle">Title</label>
+                                        <input type="text" class="form-input" id="feedbackTitle" placeholder="Brief title for your feedback" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">Rating</label>
+                                        <div class="star-rating" id="starRating">
+                                            <span class="star" data-rating="1">★</span>
+                                            <span class="star" data-rating="2">★</span>
+                                            <span class="star" data-rating="3">★</span>
+                                            <span class="star" data-rating="4">★</span>
+                                            <span class="star" data-rating="5">★</span>
+                                        </div>
+                                        <input type="hidden" id="ratingValue" name="rating" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label" for="feedbackMessage">Your Feedback</label>
+                                        <textarea class="form-textarea" id="feedbackMessage" placeholder="Please provide detailed feedback about your experience..." required></textarea>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label" for="feedbackSuggestion">Suggestions for Improvement (Optional)</label>
+                                        <textarea class="form-textarea" id="feedbackSuggestion" placeholder="Any suggestions on how we can improve?"></textarea>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">Would you recommend Ayurjivan to others?</label>
+                                        <div class="flex gap-4 mt-2">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="recommend" value="yes" class="mr-2" required>
+                                                <span>Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="recommend" value="no" class="mr-2">
+                                                <span>No</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="recommend" value="maybe" class="mr-2">
+                                                <span>Maybe</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex gap-4 mt-6">
+                                        <button type="submit" class="btn btn-primary">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M22 2L11 13"></path>
+                                                <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                                            </svg>
+                                            Submit Feedback
+                                        </button>
+                                        <button type="reset" class="btn btn-outline">Clear Form</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Feedback History Tab -->
+                        <div id="history" class="tab-content">
+                            <div class="patient-card analysis-card animate-fade-in">
+                                <h2 class="text-xl font-bold mb-4">My Feedback History</h2>
+                                <p class="mb-6">Review your previous feedback submissions and their status.</p>
+                                
+                                <div class="feedback-stats">
+                                    <div class="stat-card">
+                                        <div class="stat-value">8</div>
+                                        <div class="stat-label">Total Submissions</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-value">4.2</div>
+                                        <div class="stat-label">Average Rating</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-value">6</div>
+                                        <div class="stat-label">With Responses</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-value">85%</div>
+                                        <div class="stat-label">Recommendation Rate</div>
+                                    </div>
+                                </div>
+                                
+                                <div id="feedbackHistory">
+                                    <!-- Feedback items will be dynamically inserted here -->
+                                </div>
+                                
+                                <div class="no-feedback" id="noFeedbackMessage" style="display: none;">
+                                    <div class="no-feedback-icon">💬</div>
+                                    <h3 class="text-lg font-semibold mb-2">No Feedback Yet</h3>
+                                    <p>You haven't submitted any feedback yet. Share your experience to help us improve!</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Provider Responses Tab -->
+                        <div id="responses" class="tab-content">
+                            <div class="patient-card analysis-card animate-fade-in">
+                                <h2 class="text-xl font-bold mb-4">Provider Responses</h2>
+                                <p class="mb-6">Review responses from our healthcare providers to your feedback.</p>
+                                
+                                <div id="providerResponses">
+                                    <!-- Response items will be dynamically inserted here -->
+                                </div>
+                                
+                                <div class="no-feedback" id="noResponsesMessage" style="display: none;">
+                                    <div class="no-feedback-icon">📝</div>
+                                    <h3 class="text-lg font-semibold mb-2">No Responses Yet</h3>
+                                    <p>You haven't received any responses yet. Check back later or submit new feedback.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Other sections would be implemented similarly -->
+                    <div id="dashboard" class="section">
+                        <!-- Dashboard content would be here -->
+                    </div>
+                    
+                    <div id="prakruti" class="section">
+                        <!-- Prakruti content would be here -->
+                    </div>
+
+                    <div id="doctor" class="section">
+                        <!-- Doctor content would be here -->
+                    </div>
+
+                    <div id="therapy" class="section">
+                        <!-- Therapy content would be here -->
+                    </div>
+
+                    <div id="analysis" class="section">
+                        <!-- Analysis content would be here -->
+                    </div>
+
+                    <div id="settings" class="section">
+                        <!-- Settings content would be here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample feedback data
+        const feedbackData = {
+            submissions: [
+                {
+                    id: 1,
+                    category: "consultation",
+                    title: "Excellent consultation with Dr. Sharma",
+                    rating: 5,
+                    message: "Dr. Sharma provided a very thorough consultation and explained everything in detail. I feel much more confident about my health journey now.",
+                    suggestion: "Maybe extend consultation time slightly for complex cases.",
+                    recommend: "yes",
+                    date: "2023-10-15",
+                    response: {
+                        provider: "Dr. Rajesh Kumar",
+                        date: "2023-10-17",
+                        message: "Thank you for your positive feedback, Priya. We're glad to hear you had a good experience. We'll consider your suggestion about consultation timing."
+                    }
+                },
+                {
+                    id: 2,
+                    category: "therapy",
+                    title: "Therapy sessions are helping",
+                    rating: 4,
+                    message: "The yoga and meditation sessions have been beneficial for my stress levels. I'm noticing gradual improvement in my sleep quality.",
+                    suggestion: "Could we have more variety in the meditation exercises?",
+                    recommend: "yes",
+                    date: "2023-09-28",
+                    response: {
+                        provider: "Yoga Therapist Anjali",
+                        date: "2023-09-30",
+                        message: "We're happy to hear about your progress! We'll add more meditation variations to your program as suggested."
+                    }
+                },
+                {
+                    id: 3,
+                    category: "platform",
+                    title: "User interface could be improved",
+                    rating: 3,
+                    message: "The platform is generally good but sometimes it's difficult to find specific features. The navigation could be more intuitive.",
+                    suggestion: "Consider adding a search function and better organization of features.",
+                    recommend: "maybe",
+                    date: "2023-09-10",
+                    response: {
+                        provider: "Platform Team",
+                        date: "2023-09-15",
+                        message: "Thank you for your feedback. We're currently working on a platform update that will address these navigation issues."
+                    }
+                },
+                {
+                    id: 4,
+                    category: "results",
+                    title: "Seeing positive health changes",
+                    rating: 4,
+                    message: "My digestive issues have improved significantly since following the dietary recommendations. The progress tracking is very helpful.",
+                    suggestion: "It would be great to have more detailed explanations of why certain foods are recommended.",
+                    recommend: "yes",
+                    date: "2023-08-22",
+                    response: {
+                        provider: "Nutritionist Meera",
+                        date: "2023-08-25",
+                        message: "We're delighted to hear about your improvement! We'll enhance the food recommendations with more detailed explanations in our next update."
+                    }
+                }
+            ]
+        };
+
+        // Initialize the feedback section
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFeedbackSection();
+            loadFeedbackHistory();
+            loadProviderResponses();
+        });
+
+        // Feedback tab functionality
+        document.querySelectorAll('.feedback-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                document.querySelectorAll('.feedback-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show selected tab content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Star rating functionality
+        function initializeStarRating() {
+            const stars = document.querySelectorAll('.star');
+            const ratingInput = document.getElementById('ratingValue');
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    ratingInput.value = rating;
+                    
+                    // Update star display
+                    stars.forEach(s => {
+                        if (parseInt(s.getAttribute('data-rating')) <= rating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseover', function() {
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    
+                    stars.forEach(s => {
+                        if (parseInt(s.getAttribute('data-rating')) <= rating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseout', function() {
+                    const currentRating = parseInt(ratingInput.value) || 0;
+                    
+                    stars.forEach(s => {
+                        if (parseInt(s.getAttribute('data-rating')) <= currentRating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+            });
+        }
+
+        // Feedback form submission
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = {
+                category: document.getElementById('feedbackCategory').value,
+                title: document.getElementById('feedbackTitle').value,
+                rating: document.getElementById('ratingValue').value,
+                message: document.getElementById('feedbackMessage').value,
+                suggestion: document.getElementById('feedbackSuggestion').value,
+                recommend: document.querySelector('input[name="recommend"]:checked').value,
+                date: new Date().toISOString().split('T')[0] // Current date in YYYY-MM-DD format
+            };
+            
+            // Validate form
+            if (!formData.rating) {
+                alert('Please provide a rating');
+                return;
+            }
+            
+            // In a real application, this would send data to a server
+            // For this demo, we'll add it to our local data and update the UI
+            const newId = feedbackData.submissions.length > 0 ? 
+                Math.max(...feedbackData.submissions.map(f => f.id)) + 1 : 1;
+            
+            formData.id = newId;
+            feedbackData.submissions.unshift(formData);
+            
+            // Show success message
+            alert('Thank you for your feedback! It has been submitted successfully.');
+            
+            // Reset form
+            this.reset();
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('active');
+            });
+            document.getElementById('ratingValue').value = '';
+            
+            // Reload feedback history
+            loadFeedbackHistory();
+        });
+
+        // Load feedback history
+        function loadFeedbackHistory() {
+            const container = document.getElementById('feedbackHistory');
+            const noFeedbackMessage = document.getElementById('noFeedbackMessage');
+            
+            // Clear container
+            container.innerHTML = '';
+            
+            if (feedbackData.submissions.length === 0) {
+                noFeedbackMessage.style.display = 'block';
+                return;
+            }
+            
+            noFeedbackMessage.style.display = 'none';
+            
+            // Add feedback items
+            feedbackData.submissions.forEach(feedback => {
+                const feedbackCard = createFeedbackCard(feedback, false);
+                container.appendChild(feedbackCard);
+            });
+        }
+
+        // Load provider responses
+        function loadProviderResponses() {
+            const container = document.getElementById('providerResponses');
+            const noResponsesMessage = document.getElementById('noResponsesMessage');
+            
+            // Clear container
+            container.innerHTML = '';
+            
+            // Filter feedback with responses
+            const feedbackWithResponses = feedbackData.submissions.filter(f => f.response);
+            
+            if (feedbackWithResponses.length === 0) {
+                noResponsesMessage.style.display = 'block';
+                return;
+            }
+            
+            noResponsesMessage.style.display = 'none';
+            
+            // Add feedback items with responses
+            feedbackWithResponses.forEach(feedback => {
+                const feedbackCard = createFeedbackCard(feedback, true);
+                container.appendChild(feedbackCard);
+            });
+        }
+
+        // Create feedback card element
+        function createFeedbackCard(feedback, showResponse) {
+            const card = document.createElement('div');
+            let cardClass = 'feedback-card ';
+            
+            // Determine card style based on rating
+            if (feedback.rating >= 4) {
+                cardClass += 'feedback-positive';
+            } else if (feedback.rating === 3) {
+                cardClass += 'feedback-neutral';
+            } else {
+                cardClass += 'feedback-negative';
+            }
+            
+            card.className = cardClass;
+            
+            // Format date
+            const feedbackDate = new Date(feedback.date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Create stars HTML
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= feedback.rating) {
+                    starsHtml += '<span class="star active">★</span>';
+                } else {
+                    starsHtml += '<span class="star">★</span>';
+                }
+            }
+            
+            // Card content
+            card.innerHTML = `
+                <div class="feedback-header">
+                    <div>
+                        <div class="feedback-title">${feedback.title}</div>
+                        <div class="feedback-category">${getCategoryName(feedback.category)}</div>
+                    </div>
+                    <div class="feedback-date">${feedbackDate}</div>
+                </div>
+                
+                <div class="feedback-rating">
+                    ${starsHtml}
+                    <span>${feedback.rating}/5</span>
+                </div>
+                
+                <div class="feedback-message">
+                    ${feedback.message}
+                </div>
+                
+                ${feedback.suggestion ? `
+                <div class="mt-3">
+                    <strong>Suggestion:</strong> ${feedback.suggestion}
+                </div>
+                ` : ''}
+                
+                <div class="mt-3">
+                    <strong>Would recommend:</strong> ${feedback.recommend === 'yes' ? 'Yes' : feedback.recommend === 'no' ? 'No' : 'Maybe'}
+                </div>
+                
+                ${showResponse && feedback.response ? `
+                <div class="feedback-response">
+                    <div class="response-header">Response from ${feedback.response.provider}</div>
+                    <div class="feedback-date">${new Date(feedback.response.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                    <div class="feedback-message">${feedback.response.message}</div>
+                </div>
+                ` : ''}
+            `;
+            
+            return card;
+        }
+
+        // Get category display name
+        function getCategoryName(category) {
+            const categories = {
+                'consultation': 'Doctor Consultation',
+                'therapy': 'Therapy Sessions',
+                'platform': 'Platform Experience',
+                'results': 'Health Results',
+                'other': 'Other'
+            };
+            
+            return categories[category] || category;
+        }
+
+        // Initialize feedback section
+        function initializeFeedbackSection() {
+            initializeStarRating();
+        }
+
+        // Dashboard navigation
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('data-section');
+                
+                // Update active state
+                document.querySelectorAll('.sidebar-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show selected section
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+    <link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
+    <title>Ayurjivan - Therapy Plan Creator</title>
+    <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#579816",
+                        "background-light": "#f7f8f6",
+                        "background-dark": "#192111",
+                        "foreground-light": "#141b0e",
+                        "foreground-dark": "#e8ede4",
+                        "subtle-light": "#edf3e8",
+                        "subtle-dark": "#2a3420",
+                        "border-light": "#dbe6d1",
+                        "border-dark": "#3c4832",
+                        "muted-light": "#739550",
+                        "muted-dark": "#8fa87c",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"],
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px" },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .calendar-day {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .calendar-day:hover {
+            background-color: rgba(87, 152, 22, 0.1);
+        }
+        
+        .calendar-day.selected {
+            background-color: #579816;
+            color: white;
+        }
+        
+        .calendar-day.range {
+            background-color: rgba(87, 152, 22, 0.2);
+        }
+        
+        .therapy-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .therapy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: #4bb71b;
+            stroke-miterlimit: 10;
+            box-shadow: inset 0px 0px 0px #4bb71b;
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+        }
+        
+        .checkmark-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #4bb71b;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+        
+        .checkmark-check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+        
+        @keyframes stroke {
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+        
+        @keyframes scale {
+            0%, 100% {
+                transform: none;
+            }
+            50% {
+                transform: scale3d(1.1, 1.1, 1);
+            }
+        }
+        
+        @keyframes fill {
+            100% {
+                box-shadow: inset 0px 0px 0px 30px #4bb71b;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-foreground-light dark:text-foreground-dark">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 flex-shrink-0 bg-background-light dark:bg-background-dark p-6 hidden md:block">
+            <div class="flex flex-col h-full">
+                <h1 class="text-2xl font-bold mb-8">Ayurjivan</h1>
+                <nav class="flex flex-col gap-2">
+                    <a class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-subtle-light dark:hover:bg-subtle-dark" href="index.html">
+                        <svg fill="currentColor" height="24" viewBox="0 0 256 256" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M218.83,103.77l-80-75.48a1.14,1.14,0,0,1-.11-.11,16,16,0,0,0-21.53,0l-.11.11L37.17,103.77A16,16,0,0,0,32,115.55V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V160h32v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V115.55A16,16,0,0,0,218.83,103.77ZM208,208H160V160a16,16,0,0,0-16-16H112a16,16,0,0,0-16,16v48H48V115.55l.11-.1L128,40l79.9,75.43.11.1Z"></path>
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-subtle-light dark:hover:bg-subtle-dark" href="paitientlist.html">
+                        <svg fill="currentColor" height="24" viewBox="0 0 256 256" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"></path>
+                        </svg>
+                        <span>Patients</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-2 rounded-lg bg-subtle-light dark:bg-subtle-dark text-primary font-semibold" href="therapyplanner.html">
+                        <svg fill="currentColor" height="24" viewBox="0 0 256 256" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M240,94c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,220.66,16,164,16,94A62.07,62.07,0,0,1,78,32c20.65,0,38.73,8.88,50,23.89C139.27,40.88,157.35,32,178,32A62.07,62.07,0,0,1,240,94Z"></path>
+                        </svg>
+                        <span>Therapies</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-subtle-light dark:hover:bg-subtle-dark" href="#">
+                        <svg fill="currentColor" height="24" viewBox="0 0 256 256" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"></path>
+                        </svg>
+                        <span>Inventory</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-sublight-light dark:hover:bg-subtle-dark" href="#">
+                        <svg fill="currentColor" height="24" viewBox="0 0 256 256" width="24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M216,40H136V24a8,8,0,0,0-16,0V40H40A16,16,0,0,0,24,56V176a16,16,0,0,0,16,16H79.36L57.75,219a8,8,0,0,0,12.5,10l29.59-37h56.32l29.59,37a8,8,0,1,0,12.5-10l-21.61-27H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,136H40V56H216V176ZM104,120v24a8,8,0,0,1-16,0V120a8,8,0,0,1,16,0Zm32-16v40a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm32-16v56a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Z"></path>
+                        </svg>
+                        <span>Reports</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+            <div class="max-w-4xl mx-auto">
+                <header class="mb-6 md:mb-8">
+                    <h1 class="text-3xl md:text-4xl font-bold">Create Therapy Plan</h1>
+                    <p class="text-muted-light dark:text-muted-dark mt-2">
+                        Define the therapy plan details, including therapists, room, duration, repetitions, schedule, and medications.
+                    </p>
+                </header>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                    <!-- Therapy Details Section -->
+                    <div class="space-y-6">
+                        <section class="p-6 rounded-xl bg-subtle-light/50 dark:bg-subtle-dark/50 border border-border-light dark:border-border-dark therapy-card animate-slide-up">
+                            <h2 class="text-xl font-bold mb-4">Therapy Details</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1" for="therapy-name">Therapy Name</label>
+                                    <input class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200" id="therapy-name" placeholder="e.g., Abhyanga Massage" type="text" required/>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1" for="therapy-type">Therapy Type</label>
+                                    <select class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary appearance-none bg-no-repeat bg-right transition-all duration-200" id="therapy-type" required>
+                                        <option value="">Select therapy type</option>
+                                        <option value="Panchakarma">Panchakarma</option>
+                                        <option value="Abhyanga">Abhyanga</option>
+                                        <option value="Shirodhara">Shirodhara</option>
+                                        <option value="Nasya">Nasya</option>
+                                        <option value="Basti">Basti</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1" for="patient">Patient</label>
+                                    <select class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary appearance-none bg-no-repeat bg-right transition-all duration-200" id="patient" required>
+                                        <option value="">Select a patient</option>
+                                        <option value="Anjali Sharma">Anjali Sharma</option>
+                                        <option value="Rohan Mehta">Rohan Mehta</option>
+                                        <option value="Priya Patel">Priya Patel</option>
+                                        <option value="Vikram Singh">Vikram Singh</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1" for="therapists">Assigned Therapists</label>
+                                    <select class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary appearance-none bg-no-repeat bg-right transition-all duration-200" id="therapists" required>
+                                        <option value="">Select therapists</option>
+                                        <option value="Dr. Priya & Dr. Sameer">Dr. Priya & Dr. Sameer</option>
+                                        <option value="Dr. Aditi">Dr. Aditi</option>
+                                        <option value="Dr. Rajesh">Dr. Rajesh</option>
+                                        <option value="Dr. Meera">Dr. Meera</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1" for="room">Room Number</label>
+                                    <select class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary appearance-none bg-no-repeat bg-right transition-all duration-200" id="room" required>
+                                        <option value="">Select a room</option>
+                                        <option value="Room 101">Room 101</option>
+                                        <option value="Room 102">Room 102</option>
+                                        <option value="Room 103">Room 103</option>
+                                        <option value="Room 201">Room 201</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1" for="duration">Duration (min)</label>
+                                        <input class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200" id="duration" placeholder="60" type="number" min="1" required/>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1" for="repetitions">Repetitions</label>
+                                        <input class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200" id="repetitions" placeholder="7" type="number" min="1" required/>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Medications Section -->
+                        <section class="p-6 rounded-xl bg-subtle-light/50 dark:bg-subtle-dark/50 border border-border-light dark:border-border-dark therapy-card animate-slide-up">
+                            <h2 class="text-xl font-bold mb-4">Medications/Oils</h2>
+                            <div>
+                                <label class="sr-only" for="medications">Medications/Oils</label>
+                                <textarea class="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200" id="medications" placeholder="List medications and oils used in the therapy (e.g., Dhanwantaram Thailam, Kottamchukkadi Thailam)..." rows="4"></textarea>
+                            </div>
+                        </section>
+                    </div>
+                    
+                    <!-- Schedule Section -->
+                    <div class="space-y-6">
+                        <section class="p-6 rounded-xl bg-subtle-light/50 dark:bg-subtle-dark/50 border border-border-light dark:border-border-dark therapy-card animate-slide-up">
+                            <h2 class="text-xl font-bold mb-4">Schedule</h2>
+                            <div class="flex items-center justify-between mb-4">
+                                <button id="prev-month" class="p-2 rounded-full hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors duration-200">
+                                    <svg fill="currentColor" height="20" viewBox="0 0 256 256" width="20" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path>
+                                    </svg>
+                                </button>
+                                <p id="current-month" class="text-lg font-semibold">July 2024</p>
+                                <button id="next-month" class="p-2 rounded-full hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors duration-200">
+                                    <svg fill="currentColor" height="20" viewBox="0 0 256 256" width="20" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1 text-center text-sm" id="calendar-days">
+                                <!-- Calendar days will be populated by JavaScript -->
+                            </div>
+                            <div class="mt-4 p-3 bg-primary/10 rounded-lg">
+                                <p class="text-sm text-primary font-medium" id="selected-dates">No dates selected</p>
+                            </div>
+                        </section>
+                        
+                        <!-- Preview Section -->
+                        <section class="p-6 rounded-xl bg-subtle-light/50 dark:bg-subtle-dark/50 border border-border-light dark:border-border-dark therapy-card animate-slide-up">
+                            <h2 class="text-xl font-bold mb-4">Plan Preview</h2>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-muted-light dark:text-muted-dark">Therapy:</span>
+                                    <span id="preview-therapy">Not set</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-muted-light dark:text-muted-dark">Patient:</span>
+                                    <span id="preview-patient">Not set</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-muted-light dark:text-muted-dark">Duration:</span>
+                                    <span id="preview-duration">Not set</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-muted-light dark:text-muted-dark">Sessions:</span>
+                                    <span id="preview-sessions">Not set</span>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-end">
+                    <button id="reset-btn" class="px-6 py-3 border border-border-light dark:border-border-dark rounded-lg hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors duration-200">
+                        Reset Form
+                    </button>
+                    <button id="save-btn" class="bg-primary text-white font-bold py-3 px-8 rounded-lg hover:bg-primary/90 transition-colors duration-200 flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        Save Therapy Plan
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-background-dark rounded-xl p-8 max-w-md w-full mx-4 text-center animate-fade-in">
+            <div class="mb-4">
+                <svg class="success-checkmark mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                    <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                    <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">Plan Created Successfully!</h3>
+            <p class="text-muted-light dark:text-muted-dark mb-6">Your therapy plan has been saved and scheduled.</p>
+            <button id="view-plan-btn" class="w-full bg-primary text-white font-bold py-3 px-4 rounded-lg hover:bg-primary/90 transition-colors duration-200">
+                View Therapy Plan
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Calendar functionality
+        let currentDate = new Date();
+        let selectedDates = [];
+        
+        function renderCalendar() {
+            const calendarDays = document.getElementById('calendar-days');
+            const currentMonthElement = document.getElementById('current-month');
+            
+            // Clear previous calendar
+            calendarDays.innerHTML = '';
+            
+            // Set current month text
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            currentMonthElement.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            
+            // Create day headers
+            const dayHeaders = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            dayHeaders.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'font-bold text-muted-light dark:text-muted-dark py-2';
+                dayElement.textContent = day;
+                calendarDays.appendChild(dayElement);
+            });
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
+            const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                calendarDays.appendChild(emptyCell);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day py-2 rounded-full';
+                dayElement.textContent = day;
+                
+                const dateString = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}-${day}`;
+                
+                // Check if this date is selected
+                if (selectedDates.includes(dateString)) {
+                    dayElement.classList.add('selected');
+                }
+                
+                dayElement.addEventListener('click', () => {
+                    toggleDateSelection(dateString, dayElement);
+                });
+                
+                calendarDays.appendChild(dayElement);
+            }
+            
+            updateSelectedDatesDisplay();
+        }
+        
+        function toggleDateSelection(dateString, element) {
+            const index = selectedDates.indexOf(dateString);
+            
+            if (index === -1) {
+                // Add to selection
+                selectedDates.push(dateString);
+                element.classList.add('selected');
+            } else {
+                // Remove from selection
+                selectedDates.splice(index, 1);
+                element.classList.remove('selected');
+            }
+            
+            updateSelectedDatesDisplay();
+            updatePreview();
+        }
+        
+        function updateSelectedDatesDisplay() {
+            const selectedDatesElement = document.getElementById('selected-dates');
+            
+            if (selectedDates.length === 0) {
+                selectedDatesElement.textContent = 'No dates selected';
+            } else {
+                selectedDatesElement.textContent = `${selectedDates.length} date(s) selected: ${selectedDates.map(date => {
+                    const [year, month, day] = date.split('-');
+                    return `${day}/${month}`;
+                }).join(', ')}`;
+            }
+        }
+        
+        function updatePreview() {
+            const therapyName = document.getElementById('therapy-name').value;
+            const patient = document.getElementById('patient').value;
+            const duration = document.getElementById('duration').value;
+            const repetitions = document.getElementById('repetitions').value;
+            
+            document.getElementById('preview-therapy').textContent = therapyName || 'Not set';
+            document.getElementById('preview-patient').textContent = patient || 'Not set';
+            document.getElementById('preview-duration').textContent = duration ? `${duration} minutes` : 'Not set';
+            document.getElementById('preview-sessions').textContent = repetitions || 'Not set';
+        }
+        
+        // Form submission and redirection
+        document.getElementById('save-btn').addEventListener('click', function() {
+            // Validate form
+            const therapyName = document.getElementById('therapy-name').value;
+            const therapyType = document.getElementById('therapy-type').value;
+            const patient = document.getElementById('patient').value;
+            const therapists = document.getElementById('therapists').value;
+            const room = document.getElementById('room').value;
+            const duration = document.getElementById('duration').value;
+            const repetitions = document.getElementById('repetitions').value;
+            const medications = document.getElementById('medications').value;
+            
+            if (!therapyName || !therapyType || !patient || !therapists || !room || !duration || !repetitions) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            if (selectedDates.length === 0) {
+                alert('Please select at least one date for the therapy');
+                return;
+            }
+            
+            // Create therapy plan object
+            const therapyPlan = {
+                name: therapyName,
+                type: therapyType,
+                patient: patient,
+                therapists: therapists,
+                room: room,
+                duration: parseInt(duration),
+                repetitions: parseInt(repetitions),
+                medications: medications,
+                dates: selectedDates,
+                created: new Date().toISOString()
+            };
+            
+            // Store in localStorage (in a real app, this would be sent to a server)
+            localStorage.setItem('currentTherapyPlan', JSON.stringify(therapyPlan));
+            
+            // Show success modal
+            document.getElementById('success-modal').classList.remove('hidden');
+        });
+        
+        // View plan button
+        document.getElementById('view-plan-btn').addEventListener('click', function() {
+            // Redirect to therapy plan details page
+            window.location.href = 'theropy.html';
+        });
+        
+        // Reset form
+        document.getElementById('reset-btn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to reset the form? All data will be lost.')) {
+                document.getElementById('therapy-plan-form').reset();
+                selectedDates = [];
+                renderCalendar();
+                updatePreview();
+            }
+        });
+        
+        // Month navigation
+        document.getElementById('prev-month').addEventListener('click', function() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+        
+        document.getElementById('next-month').addEventListener('click', function() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+        
+        // Update preview on form changes
+        document.querySelectorAll('input, select, textarea').forEach(element => {
+            element.addEventListener('input', updatePreview);
+            element.addEventListener('change', updatePreview);
+        });
+        
+        // Initialize calendar and preview
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCalendar();
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
